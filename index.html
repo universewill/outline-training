@@ -938,9 +938,13 @@ body.player-on #main {
   const isWeekendCourse = (w) => courseDayOf(w) >= 5;
   const courseDayName = (w) => {
     const d = courseDayOf(w);
-    if (d >= 5) return "周末交卷";
-    const topic = (w.lunch && w.lunch[d]) || `第 ${d + 1} 天`;
-    return `第 ${d + 1} 天 · ${topic}`;
+    if (d >= 5) return "Wrap";
+    return `Note ${d + 1}`;
+  };
+  const courseNode = (w) => {
+    const d = courseDayOf(w);
+    if (d >= 5) return w.weekend || "Wrap";
+    return (w.lunch && w.lunch[d]) || courseDayName(w);
   };
 
   const WEEKDAY_NAMES = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
@@ -1666,20 +1670,19 @@ body.player-on #main {
 
   const progressCard = (w) => {
     const cur = courseDayOf(w);
-    const days = (w.lunch || DAYS).map((name, i) => [i, `第${i + 1}天 ${name}`]);
-    days.push([5, "周末交卷"]);
+    const days = [1, 2, 3, 4, 5].map((n) => [n - 1, String(n)]);
+    days.push([5, "W"]);
     return `
       <section class="card stack">
-        <h3>我做到哪了</h3>
-        <p class="lede">按你的进度，不按日历。日历今天是${WEEKDAY_NAMES[new Date().getDay()]}，课程停在「${esc(courseDayName(w))}」。</p>
+        <h3>Notes</h3>
         ${w.span ? `<p class="hint sage">${esc(w.span)}</p>` : ""}
         <div class="slots" data-role="course-day">
-          ${days.map(([i, name]) => `<button type="button" class="${cur === i ? "active" : ""}" data-course-day="${i}">${esc(name)}</button>`).join("")}
+          ${days.map(([i, name]) => `<button type="button" class="${cur === i ? "active" : ""}" data-course-day="${i}" title="${esc(i === 5 ? "Wrap" : (w.lunch && w.lunch[i]) || "Note " + (i + 1))}">${esc(name)}</button>`).join("")}
         </div>
         <div class="actions">
-          ${cur > 0 ? `<button type="button" class="btn" data-course-step="-1">回到上一天</button>` : ""}
-          ${cur < 5 ? `<button type="button" class="btn primary" data-course-step="1">今天做完了，下一天</button>` : ""}
-          ${cur >= 5 && w.id < 8 ? `<button type="button" class="btn primary" data-course-next-week>本周做完，进入第 ${w.id + 1} 周</button>` : ""}
+          ${cur > 0 ? `<button type="button" class="btn" data-course-step="-1">Prev</button>` : ""}
+          ${cur < 5 ? `<button type="button" class="btn" data-course-step="1">Next</button>` : ""}
+          ${cur >= 5 && w.id < 8 ? `<button type="button" class="btn" data-course-next-week>Next session</button>` : ""}
         </div>
       </section>`;
   };
@@ -1692,9 +1695,8 @@ body.player-on #main {
     return `
       <div class="now-banner">
         <div class="kicker">${esc(courseDayName(w))} · ${esc(todayStamp())}</div>
-        <h2>${weekendNow ? `周末交卷 · 《${esc(w.book)}》` : `对着《${esc(dayBook(w))}》· ${esc(lunchTopic(w) || w.short)}`}</h2>
-        <p>${esc(w.bind)}</p>
-        ${!weekendNow && lunchWhere(w) ? `<p class="hint sage" style="margin-top:10px">今天读哪：${esc(lunchWhere(w))}</p>` : ""}
+        <h2>W${w.id} · ${esc(w.short)}</h2>
+        ${!weekendNow && lunchWhere(w) ? `<p class="hint sage" style="margin-top:10px">${esc(courseNode(w))} · ${esc(lunchWhere(w))}</p>` : `<p class="hint sage" style="margin-top:10px">${esc(w.bind)}</p>`}
       </div>
       <section class="card stack">
         <h3>今天具体做什么</h3>
@@ -1769,18 +1771,18 @@ body.player-on #main {
       body += lunchPanel(w);
     }
     return shell(
-      "今日",
-      courseDayName(w),
-      `第 ${w.id} 周 · 《${w.book}》。进度按你做到哪一天，不是按今天星期几。`,
+      "Today",
+      `W${w.id} · ${w.short}`,
+      APP_TAG,
       body,
       { extra: weekPicker() },
     );
   };
 
   const weekPicker = () => `
-    <label class="field-label" style="margin:0">我正在第几周</label>
+    <label class="field-label" style="margin:0">Session</label>
     <select id="weekPick" class="week-pick">
-      ${WEEKS.map((w) => `<option value="${w.id}" ${weekOf().id === w.id ? "selected" : ""}>第 ${w.id} 周 · ${w.title}</option>`).join("")}
+      ${WEEKS.map((w) => `<option value="${w.id}" ${weekOf().id === w.id ? "selected" : ""}>W${w.id} · ${w.short}</option>`).join("")}
     </select>`;
 
   const jumpBar = (items) => `
