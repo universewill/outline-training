@@ -1,0 +1,1838 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light" />
+  <meta name="theme-color" content="#14110e" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="大纲训练" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>大纲训练</title>
+  <script>
+    try {
+      var _s = JSON.parse(localStorage.getItem("outline-training-v1") || "{}");
+      var _t = (_s.meta && _s.meta.theme) || "paper";
+      document.documentElement.setAttribute("data-theme", _t);
+      document.documentElement.style.colorScheme = _t === "night" ? "dark" : "light";
+    } catch (e) {}
+  </script>
+  <style>
+:root,
+html[data-theme="paper"] {
+  color-scheme: light;
+  --ink: #1b1714;
+  --ink-2: #4a433b;
+  --muted: #7a7268;
+  --paper: #efe8da;
+  --paper-2: #f7f2e8;
+  --card: #fffdf8;
+  --line: #e4dacb;
+  --line-strong: #d2c4ae;
+  --nav: #14110e;
+  --nav-text: #d8d0c4;
+  --nav-muted: #8d8478;
+  --nav-title: #f3ece1;
+  --nav-active: #fff;
+  --nav-hover: rgba(255,255,255,0.05);
+  --nav-on: rgba(255,255,255,0.09);
+  --nav-line: rgba(255,255,255,0.06);
+  --cinnabar: #b33a22;
+  --cinnabar-hover: #9a2f1b;
+  --cinnabar-soft: rgba(179, 58, 34, 0.1);
+  --on-cinnabar: #fff;
+  --sage: #3d5c48;
+  --sage-soft: rgba(61, 92, 72, 0.12);
+  --gold: #9a7444;
+  --ok: #2f6b45;
+  --warn: #8a5a18;
+  --surface: #fff;
+  --dot: #c5a36a;
+  --lock-bg: #14110e;
+  --lock-ink: #f3ece1;
+  --lock-muted: #cfc6b8;
+  --night-bg: #2a221c;
+  --scrim: rgba(20, 17, 14, 0.45);
+  --theme-color: #14110e;
+  --radius: 14px;
+  --radius-sm: 9px;
+  --shadow: 0 1px 2px rgba(27, 23, 20, 0.04), 0 10px 28px rgba(27, 23, 20, 0.07);
+  --nav-w: 248px;
+  --serif: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", Georgia, serif;
+  --sans: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+html[data-theme="eye"] {
+  color-scheme: light;
+  --ink: #2a3324;
+  --ink-2: #4a5640;
+  --muted: #6b7860;
+  --paper: #cfd9bf;
+  --paper-2: #dce6cc;
+  --card: #e4edd6;
+  --line: #b7c4a4;
+  --line-strong: #9aab86;
+  --nav: #2f3a28;
+  --nav-text: #d5e0c8;
+  --nav-muted: #8a987c;
+  --nav-title: #eef4e4;
+  --cinnabar: #8a4a32;
+  --cinnabar-hover: #733d29;
+  --cinnabar-soft: rgba(138, 74, 50, 0.14);
+  --sage: #3a5c3a;
+  --sage-soft: rgba(58, 92, 58, 0.16);
+  --gold: #6e7a48;
+  --ok: #3b6a3e;
+  --warn: #7a5a20;
+  --surface: #eef4e4;
+  --dot: #c4b06a;
+  --lock-bg: #2f3a28;
+  --lock-ink: #eef4e4;
+  --lock-muted: #c5d0b4;
+  --night-bg: #3a4632;
+  --scrim: rgba(47, 58, 40, 0.45);
+  --theme-color: #2f3a28;
+  --shadow: 0 1px 2px rgba(47, 58, 40, 0.05), 0 10px 28px rgba(47, 58, 40, 0.08);
+}
+
+html[data-theme="mist"] {
+  color-scheme: light;
+  --ink: #22262b;
+  --ink-2: #4a515a;
+  --muted: #6e7780;
+  --paper: #e6e8eb;
+  --paper-2: #eef0f3;
+  --card: #f7f8fa;
+  --line: #d0d5db;
+  --line-strong: #b5bdc6;
+  --nav: #2a3036;
+  --nav-text: #d5dae0;
+  --nav-muted: #8b939c;
+  --nav-title: #f2f4f6;
+  --cinnabar: #a63d3d;
+  --cinnabar-hover: #8d3232;
+  --cinnabar-soft: rgba(166, 61, 61, 0.12);
+  --sage: #3d5c56;
+  --sage-soft: rgba(61, 92, 86, 0.12);
+  --gold: #7a6a52;
+  --ok: #2f6b55;
+  --warn: #8a5a18;
+  --surface: #fff;
+  --dot: #c4b08a;
+  --lock-bg: #2a3036;
+  --lock-ink: #f2f4f6;
+  --lock-muted: #c5cbd2;
+  --night-bg: #343b42;
+  --scrim: rgba(42, 48, 54, 0.45);
+  --theme-color: #2a3036;
+  --shadow: 0 1px 2px rgba(34, 38, 43, 0.04), 0 10px 28px rgba(34, 38, 43, 0.07);
+}
+
+html[data-theme="night"] {
+  color-scheme: dark;
+  --ink: #e8e0d4;
+  --ink-2: #c2b8aa;
+  --muted: #8d8478;
+  --paper: #161310;
+  --paper-2: #1e1a16;
+  --card: #221e19;
+  --line: #3a332c;
+  --line-strong: #4d443b;
+  --nav: #0e0c0a;
+  --nav-text: #cfc6b8;
+  --nav-muted: #7a7268;
+  --nav-title: #f3ece1;
+  --cinnabar: #d46a52;
+  --cinnabar-hover: #e07a62;
+  --cinnabar-soft: rgba(212, 106, 82, 0.16);
+  --on-cinnabar: #1b1714;
+  --sage: #8fb59a;
+  --sage-soft: rgba(143, 181, 154, 0.14);
+  --gold: #c5a36a;
+  --ok: #7dba90;
+  --warn: #d4a45a;
+  --surface: #2a241e;
+  --dot: #c5a36a;
+  --lock-bg: #0e0c0a;
+  --lock-ink: #f3ece1;
+  --lock-muted: #a89f93;
+  --night-bg: #1a1612;
+  --scrim: rgba(0, 0, 0, 0.55);
+  --theme-color: #0e0c0a;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme="ink"] {
+  color-scheme: light;
+  --ink: #111;
+  --ink-2: #333;
+  --muted: #5c5c5c;
+  --paper: #f4f4f1;
+  --paper-2: #fafaf8;
+  --card: #fff;
+  --line: #d8d8d4;
+  --line-strong: #b8b8b2;
+  --nav: #111;
+  --nav-text: #e8e8e4;
+  --nav-muted: #8a8a86;
+  --nav-title: #fff;
+  --cinnabar: #b10f0f;
+  --cinnabar-hover: #8e0c0c;
+  --cinnabar-soft: rgba(177, 15, 15, 0.1);
+  --sage: #1f5c3a;
+  --sage-soft: rgba(31, 92, 58, 0.12);
+  --gold: #7a5a20;
+  --ok: #1a6b38;
+  --warn: #8a4a00;
+  --surface: #fff;
+  --dot: #d4b45a;
+  --lock-bg: #111;
+  --lock-ink: #fff;
+  --lock-muted: #c8c8c4;
+  --night-bg: #1a1a1a;
+  --scrim: rgba(0, 0, 0, 0.5);
+  --theme-color: #111;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+html { scroll-padding-bottom: 140px; }
+body {
+  font-family: var(--sans);
+  color: var(--ink);
+  background: var(--paper);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+body.nav-lock { overflow: hidden; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+input[type="text"], textarea, select { font-size: 16px; }
+a { color: var(--cinnabar); }
+h1, h2, h3 { font-family: var(--serif); font-weight: 650; letter-spacing: 0.01em; line-height: 1.3; margin: 0; }
+h1 { font-size: 28px; }
+h2 { font-size: 20px; }
+h3 { font-size: 16px; }
+p { margin: 0; }
+textarea, input[type="text"], select {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: var(--paper-2);
+  border-radius: var(--radius-sm);
+  padding: 12px 12px;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+  appearance: none;
+}
+textarea { min-height: 88px; resize: vertical; line-height: 1.55; }
+textarea:focus, input[type="text"]:focus, select:focus {
+  border-color: var(--cinnabar);
+  background: var(--surface);
+  box-shadow: 0 0 0 3px var(--cinnabar-soft);
+}
+.js-fallback {
+  max-width: 32em;
+  margin: 48px auto;
+  padding: 24px 20px;
+  line-height: 1.7;
+}
+.js-fallback h1 { margin-bottom: 12px; }
+.hidden { display: none !important; }
+
+#app {
+  display: grid;
+  grid-template-columns: var(--nav-w) 1fr;
+  min-height: 100vh;
+}
+
+/* ----- Nav ----- */
+#nav {
+  background: var(--nav);
+  color: var(--nav-text);
+  padding: 28px 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: auto;
+}
+.brand {
+  padding: 0 10px 22px;
+  border-bottom: 1px solid var(--nav-line);
+  margin-bottom: 14px;
+}
+.brand em {
+  font-family: var(--serif);
+  font-style: normal;
+  font-size: 22px;
+  color: var(--nav-title);
+  display: block;
+}
+.brand small {
+  display: block;
+  margin-top: 6px;
+  color: var(--nav-muted);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+.nav-label {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--nav-muted);
+  padding: 12px 10px 6px;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  color: var(--nav-text);
+  padding: 9px 10px;
+  border-radius: 10px;
+}
+.nav-item:hover { background: var(--nav-hover); }
+.nav-item.active {
+  background: var(--nav-on);
+  color: var(--nav-active);
+}
+.nav-item .idx {
+  font-family: var(--serif);
+  width: 22px;
+  color: var(--gold);
+  font-size: 14px;
+}
+.nav-item .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-left: auto;
+  background: var(--nav-line);
+}
+.nav-item .dot.on { background: var(--dot); }
+.nav-foot {
+  margin-top: auto;
+  padding: 16px 10px 4px;
+  color: var(--nav-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* ----- Main ----- */
+#main {
+  min-width: 0;
+  padding: 36px 48px 80px;
+}
+.canvas { max-width: 780px; overflow-wrap: anywhere; }
+.topbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.kicker {
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.lede { color: var(--ink-2); max-width: 46em; margin-top: 8px; }
+.save-ind {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  padding-top: 6px;
+}
+.save-ind.ok { color: var(--ok); }
+
+.slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 24px;
+}
+.slots button {
+  border: 1px solid var(--line);
+  background: transparent;
+  padding: 8px 14px;
+  border-radius: 999px;
+  color: var(--ink-2);
+}
+.slots button:hover { border-color: var(--line-strong); }
+.slots button.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.now-banner {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 22px 24px;
+  box-shadow: var(--shadow);
+  margin-bottom: 22px;
+  display: grid;
+  gap: 8px;
+}
+.now-banner.lock {
+  background: var(--lock-bg);
+  color: var(--lock-ink);
+  border-color: transparent;
+}
+.now-banner.lock .kicker { color: var(--gold); }
+.now-banner.lock p { color: var(--lock-muted); }
+.now-banner.night {
+  background: var(--night-bg);
+  color: var(--lock-ink);
+  border: 0;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  box-shadow: var(--shadow);
+  scroll-margin-top: 20px;
+}
+.card + .card { margin-top: 14px; }
+.card h3 { margin-bottom: 12px; }
+.stack { display: flex; flex-direction: column; gap: 14px; }
+.field-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 6px;
+  letter-spacing: 0.04em;
+}
+
+.beat {
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px;
+  display: grid;
+  gap: 10px;
+}
+.beat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.beat-num {
+  font-family: var(--serif);
+  color: var(--gold);
+  font-size: 14px;
+}
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 999px;
+  padding: 8px 12px;
+  font-size: 13px;
+  color: var(--ink-2);
+  min-height: 36px;
+}
+.pill:hover { border-color: var(--line-strong); }
+.pill.on {
+  background: var(--cinnabar-soft);
+  border-color: transparent;
+  color: var(--cinnabar);
+  font-weight: 600;
+}
+.pill.engine.on {
+  background: var(--sage-soft);
+  color: var(--sage);
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.hint {
+  font-size: 13px;
+  color: var(--muted);
+  background: var(--cinnabar-soft);
+  border-radius: 10px;
+  padding: 10px 12px;
+  overflow-wrap: anywhere;
+}
+.hint.sage { background: var(--sage-soft); color: var(--sage); }
+.chain {
+  font-family: var(--serif);
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+.oral {
+  display: grid;
+  gap: 10px;
+}
+.oral-line {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  gap: 10px;
+  align-items: start;
+}
+.oral-line span {
+  font-family: var(--serif);
+  color: var(--gold);
+  padding-top: 10px;
+}
+
+.table-like { display: grid; gap: 10px; }
+.cmp {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  font-size: 14px;
+}
+.cmp div { padding: 12px 14px; min-width: 0; overflow-wrap: anywhere; }
+.cmp .h { background: var(--paper-2); font-weight: 600; font-size: 12px; color: var(--muted); }
+.bad { color: var(--cinnabar); }
+.good { color: var(--sage); }
+
+.demo-beat {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.demo-beat:last-child { border-bottom: 0; }
+.tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--cinnabar-soft);
+  color: var(--cinnabar);
+  margin-right: 8px;
+}
+
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.btn {
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  border-radius: 999px;
+  padding: 8px 16px;
+}
+.btn:hover { background: var(--paper-2); }
+.btn.primary {
+  background: var(--cinnabar);
+  border-color: var(--cinnabar);
+  color: var(--on-cinnabar);
+}
+.btn.primary:hover { background: var(--cinnabar-hover); }
+
+.rules dt { font-weight: 650; margin-top: 14px; font-family: var(--serif); }
+.rules dd { margin: 4px 0 0; color: var(--ink-2); }
+.week-pick {
+  margin-top: 6px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 999px;
+  padding: 10px 14px;
+  min-height: 44px;
+}
+.backup-box { min-height: 140px; font-family: var(--mono); font-size: 13px; }
+.mbar, .scrim, .nav-close { display: none; }
+.week-meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+.chip {
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink-2);
+  border: 1px solid var(--line);
+}
+.time-row {
+  display: grid;
+  grid-template-columns: 6.2rem 5.2rem 1fr;
+  gap: 12px 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+  align-items: start;
+}
+.time-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.time-row .when { font-family: var(--serif); font-weight: 650; }
+.time-row .dur { color: var(--gold); font-size: 13px; font-weight: 600; padding-top: 2px; }
+.term-meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; }
+.theme-row {
+  display: grid;
+  gap: 4px;
+  margin-top: 12px;
+}
+.theme-swatch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--nav-text);
+  padding: 8px;
+  border-radius: 10px;
+  font-size: 13px;
+  text-align: left;
+}
+.theme-swatch:hover { background: var(--nav-hover); }
+.theme-swatch.on {
+  background: var(--nav-on);
+  color: var(--nav-active);
+}
+.theme-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--swatch);
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.18);
+}
+.theme-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.theme-card {
+  border: 1px solid var(--line);
+  background: var(--paper-2);
+  border-radius: 12px;
+  padding: 12px 14px;
+  text-align: left;
+}
+.theme-card.on {
+  border-color: var(--cinnabar);
+  box-shadow: 0 0 0 3px var(--cinnabar-soft);
+}
+.theme-card strong { display: block; font-family: var(--serif); margin-bottom: 4px; }
+.theme-card span { display: block; font-size: 12px; color: var(--muted); }
+
+@media (max-width: 900px) {
+  #app { grid-template-columns: 1fr; }
+  .mbar {
+    display: flex;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    align-items: center;
+    gap: 10px;
+    background: var(--nav);
+    color: var(--nav-title);
+    padding: 10px 12px;
+    padding-top: max(10px, env(safe-area-inset-top));
+  }
+  .mbar-btn {
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--nav-on);
+    color: var(--nav-title);
+    font-size: 20px;
+    line-height: 1;
+  }
+  .mbar-title {
+    font-family: var(--serif);
+    font-size: 17px;
+    flex: 1;
+  }
+  .mbar .save-ind { color: var(--nav-muted); padding: 0; }
+  .mbar .save-ind.ok { color: var(--dot); }
+  .topbar .save-ind { display: none; }
+  .scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: var(--scrim);
+    z-index: 40;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .scrim.on { opacity: 1; pointer-events: auto; }
+  #nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: min(82vw, 300px);
+    height: 100%;
+    height: 100dvh;
+    z-index: 50;
+    transform: translateX(-105%);
+    transition: transform 0.22s ease;
+    padding: 20px 14px calc(20px + env(safe-area-inset-bottom));
+  }
+  #nav.open { transform: translateX(0); }
+  .nav-close {
+    display: block;
+    align-self: flex-end;
+    border: 0;
+    background: transparent;
+    color: var(--nav-muted);
+    padding: 8px 10px;
+    margin: -8px 0 8px;
+  }
+  .nav-item { min-height: 44px; }
+  .nav-label { display: block; }
+  .nav-foot { display: block; }
+  #main {
+    padding: 16px 16px calc(48px + env(safe-area-inset-bottom));
+  }
+  .topbar { flex-direction: column; gap: 10px; margin-bottom: 18px; }
+  .grid-2, .cmp, .theme-grid { grid-template-columns: 1fr; }
+  .time-row { grid-template-columns: 1fr; gap: 4px; }
+  h1 { font-size: 24px; }
+  .slots button { min-height: 40px; padding: 8px 14px; }
+  .btn { min-height: 44px; padding: 10px 16px; }
+  textarea { min-height: 96px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+
+  </style>
+</head>
+<body>
+  <div id="app">
+    <main class="js-fallback">
+      <h1>大纲训练</h1>
+      <p>当前窗口不能运行脚本，所以是空的。微信预览和「文件」点开都会这样，不是文件坏了。</p>
+      <p>请回到电脑，用 Chrome 或 Safari 打开练习台。手机要用，得通过网址打开，本地文件在 iPhone 上跑不起来。</p>
+    </main>
+  </div>
+  <script>
+(() => {
+  const KEY = "outline-training-v1";
+  const FUNCS = ["压屈", "立约", "发育", "验货", "反转", "换图", "回收", "缓冲"];
+  const ENGINES = ["脸面", "财宝", "地盘", "情爱", "理想", "真相"];
+  const FUNCLIST = [
+    "公开验货", "延迟兑现", "压屈", "立约",
+    "秘境（准入 / 规则 / 产出 / 守关）", "换地图", "缓冲", "卷末回收",
+    "金手指代价逼剧情", "团队功能位",
+  ];
+  const DAYS = ["周一", "周二", "周三", "周四", "周五"];
+  const THEMES = [
+    { id: "paper", name: "宣纸", hint: "默认暖色纸，长时间看不发青。", swatch: "#efe8da", color: "#14110e", scheme: "light" },
+    { id: "eye", name: "护眼", hint: "降蓝光的绿底，午休盯屏幕用。", swatch: "#cfd9bf", color: "#2f3a28", scheme: "light" },
+    { id: "mist", name: "青灰", hint: "去掉黄调，日光灯办公室。", swatch: "#e6e8eb", color: "#2a3036", scheme: "light" },
+    { id: "night", name: "夜间", hint: "暗底暖字，晚上少刺眼。", swatch: "#161310", color: "#0e0c0a", scheme: "dark" },
+    { id: "ink", name: "墨白", hint: "对比最强，阳光下也能看清。", swatch: "#f4f4f1", color: "#111111", scheme: "light" },
+  ];
+  const currentTheme = () => THEMES.find((t) => t.id === get("meta.theme", "paper")) || THEMES[0];
+  const applyTheme = (id, persist = true) => {
+    const t = THEMES.find((x) => x.id === id) || THEMES[0];
+    document.documentElement.setAttribute("data-theme", t.id);
+    document.documentElement.style.colorScheme = t.scheme;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", t.color);
+    if (persist) setVal("meta.theme", t.id);
+    document.querySelectorAll(".theme-swatch, .theme-card").forEach((el) => {
+      el.classList.toggle("on", el.dataset.theme === t.id);
+    });
+  };
+  const themeNav = () => {
+    const cur = currentTheme().id;
+    return `<div class="theme-row" aria-label="显示模式">
+      ${THEMES.map((t) => `
+        <button type="button" class="theme-swatch${cur === t.id ? " on" : ""}" data-theme="${t.id}">
+          <span class="theme-dot" style="--swatch:${t.swatch}"></span>${t.name}
+        </button>`).join("")}
+    </div>`;
+  };
+  const themeGrid = () => {
+    const cur = currentTheme().id;
+    return `<div class="theme-grid">
+      ${THEMES.map((t) => `
+        <button type="button" class="theme-card${cur === t.id ? " on" : ""}" data-theme="${t.id}">
+          <strong>${t.name}</strong>
+          <span>${t.hint}</span>
+        </button>`).join("")}
+    </div>`;
+  };
+  const weekdayIndex = () => {
+    const d = new Date().getDay();
+    if (d === 0 || d === 6) return 0;
+    return d - 1;
+  };
+
+  const WEEKS = [
+    {
+      id: 1, title: "基督山", short: "校准",
+      lock: "获得信息优势 → 逐个连本带利收回",
+      morning: "听情节或默背复仇链，只抓「信息优势何时兑现」。已会情节不要重听 15 小时全本。",
+      lunchHint: "每天 2 场。写不出来留空。示范卡看完请关上。",
+      evening: "无专名口述。卡壳的场 = 周末要写的行。",
+      weekend: "闭环卡 + 金手指四问 + 6–8 场替换。录下周 12 句给自己听。",
+      lunch: ["入狱", "狱中发育", "越狱得财", "进入仇人圈子", "第一次收回 / 最后一次收回"],
+      loopRows: 12, replaceRows: 8, gfHint: "金手指是「他知道仇人不知道的事和钱」。用你自己的句子。",
+      extra: "demo-warn",
+    },
+    {
+      id: 2, title: "斗破", short: "替换 A",
+      lock: "公开受辱 → 立期限 → 公开验货 → 打了小的来了老的 → 亲族被抽走",
+      morning: "禁止重听小说。只过功能链：受辱、立约、小胜、验货、打了小的来了老的、亲族被抽走。",
+      lunchHint: "每天把其中 2 场写成无专名。xlsx 午休不翻。",
+      evening: "替换预演：换你自己的金手指走同一条链。",
+      weekend: "闭环卡（退婚到父亲被带走）+ 12 场替换。写不出代价的场删除。",
+      lunch: ["受辱 / 立约", "小胜 / 发育", "验货", "打了小的来了老的", "亲族被抽走"],
+      loopRows: 12, replaceRows: 12, gfHint: "不要只写「药老、焚诀」。",
+    },
+    {
+      id: 3, title: "诡秘廷根", short: "替换 B",
+      lock: "误入组织 → 伪装高位 → 组织日常 → 导师之死离城 → 真相未揭",
+      morning: "默过廷根。专门标缓冲（搬家、工资、聚会）和烧掉缓冲的场。",
+      lunchHint: "金手指四问各补一句；2–4 场写入。xlsx 午休不通读。",
+      evening: "口述「误入 → 伪装高位 → 日常 → 导师之死离城 → 真相未揭」。",
+      weekend: "舞台不得是蒸汽奇幻或修仙宗门。缓冲至少两场。",
+      lunch: ["误入 / 伪装高位", "组织日常 / 缓冲", "金手指四问", "烧掉缓冲", "离城 / 真相未揭"],
+      loopRows: 12, replaceRows: 12, gfHint: "点出：更高位格的伪装、升级可能失控、跨世界文字是信息差。",
+      extra: "buffer",
+    },
+    {
+      id: 4, title: "蛊真人", short: "代价对照",
+      lock: "算计成功，代价同级",
+      morning: "蛊真人只过一个代价闭环；凡人听一个逃出死地的段落。",
+      lunchHint: "白赚标平推。周五用同一句模板三书比代价。",
+      evening: "「得到稀缺资源 → 引来觊觎 → 赢了也必须离开」，用斗破、蛊真人、凡人各讲一遍。",
+      weekend: "6 场带代价的替换 + 凡人对照半页。不写第四份长大纲。",
+      lunch: ["算计的起因", "得手", "同级代价", "凡人：必须藏 / 逃出死地", "三书比代价"],
+      loopRows: 8, replaceRows: 6, gfHint: "", extra: "fanren",
+    },
+    {
+      id: 5, title: "轻读对照", short: "功能清单",
+      lock: "公开验货 · 延迟兑现 · 团队功能位 · 知识不能变枪",
+      morning: "一、二：斗罗大赛功能位。三、四：哈利波特课堂咒语何时兑现。五：庆余年的知识金手指不能变成枪。",
+      lunchHint: "功能清单每天只填 2 项（用了 / 没用）。",
+      evening: "口述当天那一项「哪本用了、哪本没用」。",
+      weekend: "三页轻读卡 + 不超过 10 项的功能清单。不写替换大纲。",
+      lunch: ["公开验货 / 延迟兑现", "压屈 / 立约", "秘境 / 换地图", "缓冲 / 卷末回收", "代价逼剧情 / 团队功能位"],
+      extra: "light",
+    },
+    {
+      id: 6, title: "合并一卷", short: "训练本体",
+      lock: "期限 + 账本 + 固定聚会",
+      morning: "默过三种功能。不要开新书。",
+      lunchHint: "不写长文。只记：这个单元删掉金手指代价还在吗？",
+      evening: "脑子里走 6–8 个地图单元，每天 1–2 个。",
+      weekend: "一次写完，5–6 小时。卷末只兑现一个钩子，并打开下一个。",
+      extra: "merge",
+    },
+    {
+      id: 7, title: "盲写", short: "对答案",
+      lock: "只带四问和读者契约，禁止回想原文章节",
+      morning: "只带着金手指四问和「本段结束读者必须看见什么」。",
+      lunchHint: "可空过，或只写一句本段读者契约。",
+      evening: "同早通勤。禁止回想原文章节。",
+      weekend: "先写 6 个单元，再翻原文。只记三类差距。",
+      extra: "blind",
+    },
+    {
+      id: 8, title: "自己的第一卷", short: "开写",
+      lock: "金手指四问能指出三场，再写 6–8 个单元",
+      morning: "反复问金手指四问，直到第 4 问能指出三场。",
+      lunchHint: "最多写一句读者契约或一个单元标题。",
+      evening: "同早通勤。",
+      weekend: "6–8 个单元大纲。3 章正文也放周末。后面的卷各留一句读者契约。",
+      extra: "own",
+    },
+  ];
+
+  const state = {
+    page: "today",
+    weekId: 1,
+    slot: "lunch",
+    lunchDay: weekdayIndex(),
+    savedAt: 0,
+  };
+
+  let store = {};
+  try { store = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; }
+  catch { store = {}; }
+
+  const get = (path, fallback = "") => {
+    const v = path.split(".").reduce((o, k) => (o == null ? o : o[k]), store);
+    return v == null ? fallback : v;
+  };
+  const setVal = (path, value) => {
+    const keys = path.split(".");
+    let o = store;
+    for (let i = 0; i < keys.length - 1; i++) {
+      const k = keys[i];
+      if (typeof o[k] !== "object" || o[k] == null) o[k] = {};
+      o = o[k];
+    }
+    o[keys[keys.length - 1]] = value;
+    localStorage.setItem(KEY, JSON.stringify(store));
+    state.savedAt = Date.now();
+    const el = document.querySelector(".save-ind");
+    if (el) {
+      el.textContent = "已保存";
+      el.classList.add("ok");
+    }
+  };
+  const filled = (path) => String(get(path, "")).trim().length > 0;
+  const weekProgress = (id) => {
+    const keys = [
+      `w${id}.gf.q1`, `w${id}.gf.q4a`, `w${id}.oral.0`, `w${id}.loop.0.action`,
+      `w${id}.replace.0.action`, `w${id}.own.0.place`, `w${id}.blind.0.action`,
+    ];
+    return keys.some(filled);
+  };
+
+  const esc = (s) => String(s ?? "")
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+
+  const slotNow = () => {
+    const d = new Date();
+    const day = d.getDay();
+    const hm = d.getHours() * 60 + d.getMinutes();
+    if (day === 0 || day === 6) return "weekend";
+    if (hm >= 8 * 60 + 20 && hm <= 10 * 60) return "morning";
+    if (hm >= 12 * 60 + 30 && hm < 14 * 60) return "lunch";
+    if (hm >= 21 * 60 && hm < 22 * 60) return "evening";
+    if (hm >= 22 * 60 || hm < 7 * 60) return "night";
+    return "work";
+  };
+
+  const weekOf = () => WEEKS.find((w) => w.id === Number(get("meta.currentWeek", 1))) || WEEKS[0];
+
+  const textarea = (path, placeholder, minH) =>
+    `<textarea data-path="${path}" placeholder="${esc(placeholder || "")}" style="${minH ? `min-height:${minH}px` : ""}">${esc(get(path))}</textarea>`;
+  const text = (path, placeholder) =>
+    `<input type="text" data-path="${path}" placeholder="${esc(placeholder || "")}" value="${esc(get(path))}" />`;
+
+  const pills = (path, options, extraClass = "") => {
+    const cur = get(path);
+    return `<div class="pills">${options.map((o) =>
+      `<button type="button" class="pill ${extraClass} ${cur === o ? "on" : ""}" data-path="${path}" data-set="${esc(o)}">${esc(o)}</button>`
+    ).join("")}</div>`;
+  };
+
+  const enginePills = (base) => {
+    const selected = new Set(String(get(base, "")).split(",").filter(Boolean));
+    return `<div class="pills">${ENGINES.map((o) =>
+      `<button type="button" class="pill engine ${selected.has(o) ? "on" : ""}" data-toggle="${base}" data-set="${esc(o)}">${esc(o)}</button>`
+    ).join("")}</div>`;
+  };
+
+  const beatCard = (path, n, label) => `
+    <article class="beat">
+      <div class="beat-head">
+        <span class="beat-num">${label || n}</span>
+      </div>
+      <label class="field-label">无专名动作</label>
+      ${textarea(`${path}.action`, "禁止人名、门派、招式", 72)}
+      <label class="field-label">功能</label>
+      ${pills(`${path}.fn`, FUNCS)}
+      <label class="field-label">代价（没有则写「平推」）</label>
+      ${textarea(`${path}.cost`, "", 64)}
+      <label class="field-label">信息差（仅当它改变下一场）</label>
+      ${text(`${path}.info`, "可空")}
+    </article>`;
+
+  const gfCard = (id, hint) => `
+    <section class="card stack" id="sec-gf">
+      <h3>金手指四问</h3>
+      ${hint ? `<p class="hint">${esc(hint)}</p>` : ""}
+      <div>
+        <label class="field-label">一句话</label>
+        ${text(`w${id}.gf.one`, "它是什么")}
+      </div>
+      <div>
+        <label class="field-label">1. 打破了哪一条规则？</label>
+        ${textarea(`w${id}.gf.q1`, "")}
+      </div>
+      <div>
+        <label class="field-label">2. 不能做什么？</label>
+        ${textarea(`w${id}.gf.q2`, "")}
+      </div>
+      <div>
+        <label class="field-label">3. 用重了、用错了会怎样？</label>
+        ${textarea(`w${id}.gf.q3`, "")}
+      </div>
+      <div>
+        <label class="field-label">4. 哪三场删掉这个代价会散？（车里只记这一问）</label>
+        ${text(`w${id}.gf.q4a`, "场 A")}
+        ${text(`w${id}.gf.q4b`, "场 B")}
+        ${text(`w${id}.gf.q4c`, "场 C")}
+      </div>
+    </section>`;
+
+  const oralCard = (id, n = 12) => `
+    <section class="card" id="sec-oral">
+      <h3>通勤 12 句</h3>
+      <p class="hint sage" style="margin-bottom:12px">周末录给自己听。开车时不看屏幕。专名太多就重讲。</p>
+      <div class="oral">
+        ${Array.from({ length: n }, (_, i) => `
+          <div class="oral-line">
+            <span>${String(i + 1).padStart(2, "0")}</span>
+            ${text(`w${id}.oral.${i}`, "一句无专名")}
+          </div>`).join("")}
+      </div>
+    </section>`;
+
+  const loopCard = (w) => `
+    <section class="card stack" id="sec-loop">
+      <h3>闭环卡</h3>
+      <div>
+        <label class="field-label">冲突引擎</label>
+        ${enginePills(`w${w.id}.loop.engines`)}
+      </div>
+      <div>
+        <label class="field-label">本环结束时读者必须看见什么</label>
+        ${textarea(`w${w.id}.loop.see`, "", 72)}
+      </div>
+      ${w.extra === "buffer" ? `
+        <div class="grid-2">
+          <div><label class="field-label">缓冲场</label>${text(`w${w.id}.loop.buffer`, "搬家、工资、聚会")}</div>
+          <div><label class="field-label">烧掉缓冲的场</label>${text(`w${w.id}.loop.burn`, "")}</div>
+        </div>` : ""}
+      ${Array.from({ length: w.loopRows }, (_, i) => beatCard(`w${w.id}.loop.beats.${i}`, i + 1)).join("")}
+    </section>`;
+
+  const replaceCard = (w) => `
+    <section class="card stack" id="sec-replace">
+      <h3>替换大纲</h3>
+      <p class="hint">锁死：${esc(w.lock)}。禁止原作专名。写不出代价的场删除。</p>
+      <div class="grid-2">
+        <div><label class="field-label">新舞台</label>${text(`w${w.id}.replace.stage`, "一句话")}</div>
+        <div><label class="field-label">新金手指</label>${text(`w${w.id}.replace.gf`, "")}</div>
+      </div>
+      <div>
+        <label class="field-label">结束时读者必须看见什么</label>
+        ${textarea(`w${w.id}.replace.see`, "", 64)}
+      </div>
+      ${Array.from({ length: w.replaceRows }, (_, i) => `
+        <article class="beat">
+          <div class="beat-head"><span class="beat-num">${i + 1}</span></div>
+          ${textarea(`w${w.id}.replace.beats.${i}.action`, "无专名动作", 64)}
+          ${pills(`w${w.id}.replace.beats.${i}.fn`, FUNCS)}
+          ${textarea(`w${w.id}.replace.beats.${i}.cost`, "代价", 56)}
+          <label class="field-label">删掉金手指代价，这场还在吗？</label>
+          ${pills(`w${w.id}.replace.beats.${i}.survive`, ["会散", "还在"])}
+        </article>`).join("")}
+    </section>`;
+
+  const lunchDayTabs = (count = 5) => {
+    const n = Math.max(0, Math.min(state.lunchDay, count - 1));
+    return `<div class="slots" data-role="lunch-day">
+      ${DAYS.slice(0, count).map((d, i) =>
+        `<button type="button" class="${n === i ? "active" : ""}" data-lunch-day="${i}">${d}</button>`
+      ).join("")}
+    </div>`;
+  };
+
+  const lunchPanel = (w) => {
+    const di = Math.max(0, Math.min(state.lunchDay, 4));
+    if (w.extra === "light") {
+      const items = [FUNCLIST[di * 2], FUNCLIST[di * 2 + 1]];
+      return `
+        <section class="card stack">
+          <h3>午休 · 功能清单每天 2 项</h3>
+          ${lunchDayTabs(5)}
+          ${items.map((name, k) => {
+            const idx = di * 2 + k;
+            return `
+            <article class="beat">
+              <div class="beat-head"><span class="beat-num">${esc(name)}</span></div>
+              <label class="field-label">哪本用了 / 哪本没用</label>
+              ${textarea(`w5.funclist.${idx}.used`, "", 56)}
+              <label class="field-label">我以后默认用不用</label>
+              ${pills(`w5.funclist.${idx}.keep`, ["用", "不用", "看题材"])}
+            </article>`;
+          }).join("")}
+        </section>`;
+    }
+    if (w.extra === "merge") {
+      return `
+        <section class="card stack">
+          <h3>午休 · 不写长文</h3>
+          ${lunchDayTabs(5)}
+          <article class="beat">
+            <div class="beat-head"><span class="beat-num">${DAYS[di]}</span></div>
+            ${text(`w6.lunch.${di}.unit`, "单元名（无专名）")}
+            ${pills(`w6.lunch.${di}.survive`, ["会散", "还在"])}
+            ${textarea(`w6.lunch.${di}.why`, "原因", 56)}
+          </article>
+        </section>`;
+    }
+    if (w.extra === "blind") {
+      return `
+        <section class="card stack">
+          <h3>午休 · 可空过</h3>
+          <label class="field-label">本段读者契约</label>
+          ${textarea("w7.lunch.contract", "本段结束读者必须看见什么", 72)}
+        </section>`;
+    }
+    if (w.extra === "own") {
+      return `
+        <section class="card stack">
+          <h3>午休 · 最多一句</h3>
+          ${textarea("w8.lunch.one", "读者契约或一个单元标题", 72)}
+        </section>`;
+    }
+    const i = Math.min(di, w.lunch.length - 1);
+    const title = w.lunch[i];
+    let dayBody = "";
+    if (w.id === 4 && i === 4) {
+      dayBody = `
+        <article class="beat">
+          <div class="beat-head"><span class="beat-num">${DAYS[i]} · ${esc(title)}</span></div>
+          <p class="hint sage">得到稀缺资源 → 引来觊觎 → 赢了也必须离开</p>
+          ${text("w4.compare.doupo", "斗破一句")}
+          ${text("w4.compare.gu", "蛊真人一句")}
+          ${text("w4.compare.fan", "凡人一句")}
+        </article>`;
+    } else if (w.id === 3 && i === 2) {
+      dayBody = `
+        <article class="beat">
+          <div class="beat-head"><span class="beat-num">${DAYS[i]} · ${esc(title)}</span></div>
+          ${text("w3.lunch.gf1", "1. 破哪条规则")}
+          ${text("w3.lunch.gf2", "2. 不能做什么")}
+          ${text("w3.lunch.gf3", "3. 用错了怎样")}
+          ${text("w3.lunch.gf4", "4. 会散的三场")}
+        </article>`;
+    } else {
+      dayBody = `
+        <article class="beat">
+          <div class="beat-head"><span class="beat-num">${DAYS[i]} · ${esc(title)}</span></div>
+          ${beatCard(`w${w.id}.lunch.${i}.a`, "场 1")}
+          ${beatCard(`w${w.id}.lunch.${i}.b`, "场 2")}
+        </article>`;
+    }
+    return `
+      <section class="card stack">
+        <h3>午休三行</h3>
+        <p class="hint">${esc(w.lunchHint)}</p>
+        ${lunchDayTabs(w.lunch.length)}
+        ${dayBody}
+        <div>
+          <label class="field-label">到家卡壳的一场（2 分钟，可空）</label>
+          ${text(`w${w.id}.stuck`, "")}
+        </div>
+      </section>`;
+  };
+
+  const extraWeekend = (w) => {
+    if (w.extra === "fanren") {
+      return `
+        <section class="card stack" id="sec-fanren">
+          <h3>凡人对照</h3>
+          <p class="hint sage">得到稀缺资源，立刻引来同级觊觎，赢了也必须离开地图。</p>
+          ${["doupo", "gu", "fan"].map((k, i) => `
+            <article class="beat">
+              <div class="beat-head"><span class="beat-num">${["斗破", "蛊真人", "凡人"][i]}</span></div>
+              ${textarea(`w4.fanren.${k}.scene`, "这一场无专名", 56)}
+              ${pills(`w4.fanren.${k}.kind`, ["保姆金手指", "必须藏"])}
+              ${textarea(`w4.fanren.${k}.diff`, "代价差在哪", 56)}
+              ${textarea(`w4.fanren.${k}.leave`, "赢了为什么必须离开", 56)}
+            </article>`).join("")}
+          <label class="field-label">我以后默认选哪一种</label>
+          ${textarea("w4.fanren.pick", "", 64)}
+        </section>`;
+    }
+    if (w.extra === "light") {
+      return `
+        <section class="card stack" id="sec-douluo">
+          <h3>斗罗大赛 · 功能位</h3>
+          ${textarea("w5.douluo.see", "本段结束读者必须看见什么", 56)}
+          ${["输出", "控制", "辅助", "后勤", "导师"].map((role, i) => `
+            <article class="beat">
+              <div class="beat-head"><span class="beat-num">${role}</span></div>
+              ${text(`w5.douluo.roles.${i}.job`, "他在队里干什么（无专名）")}
+              ${text(`w5.douluo.roles.${i}.break`, "没有这个位置，哪一场会散")}
+            </article>`).join("")}
+          <label class="field-label">和斗破的差别（一句）</label>
+          ${textarea("w5.douluo.diff", "单人换地图 vs 队伍封闭单元", 56)}
+        </section>
+        <section class="card stack" id="sec-hp">
+          <h3>哈利波特第一部</h3>
+          ${textarea("w5.hp.see", "本学年结束读者必须看见什么", 56)}
+          ${textarea("w5.hp.hook", "留下、下学年才揭的钩子", 56)}
+          <label class="field-label">延迟兑现（三样平时学会、关底才用上）</label>
+          ${text("w5.hp.d1", "1")} ${text("w5.hp.d2", "2")} ${text("w5.hp.d3", "3")}
+          <label class="field-label">后六部学年契约（各一句）</label>
+          ${[2, 3, 4, 5, 6, 7].map((n) => text(`w5.hp.y${n}`, `第 ${n} 部`)).join("")}
+        </section>
+        <section class="card stack" id="sec-qing">
+          <h3>庆余年开局到监察院</h3>
+          <p class="hint">现代知识不能凭空变出枪炮把权谋打没。</p>
+          ${textarea("w5.qing.see", "本段结束读者必须看见什么", 56)}
+          ${textarea("w5.qing.q1", "1. 破哪条规则", 56)}
+          ${textarea("w5.qing.q2", "2. 不能做什么", 56)}
+          ${textarea("w5.qing.q3", "3. 用错了怎样", 56)}
+          ${textarea("w5.qing.q4", "4. 没这个代价会散的场", 56)}
+        </section>
+        <section class="card stack" id="sec-list">
+          <h3>功能清单定稿</h3>
+          ${FUNCLIST.map((name, i) => `
+            <article class="beat">
+              <div class="beat-head"><span class="beat-num">${name}</span></div>
+              ${textarea(`w5.funclist.${i}.used`, "哪本用了 / 哪本没用", 56)}
+              ${pills(`w5.funclist.${i}.keep`, ["用", "不用", "看题材"])}
+            </article>`).join("")}
+        </section>`;
+    }
+    if (w.extra === "merge") {
+      return `
+        <section class="card stack" id="sec-merge">
+          <h3>合并一卷</h3>
+          <p class="hint">期限 + 账本 + 固定聚会。一次写完。至少三场删掉金手指代价会散。</p>
+          <div class="grid-2">
+            <div><label class="field-label">新舞台</label>${text("w6.stage", "")}</div>
+            <div><label class="field-label">新金手指</label>${text("w6.gf", "")}</div>
+          </div>
+          ${textarea("w6.see", "本卷结束读者必须看见什么", 64)}
+          <div class="grid-2">
+            <div>${text("w6.payoff", "兑现的钩子")}</div>
+            <div>${text("w6.next", "打开的钩子")}</div>
+          </div>
+          ${Array.from({ length: 8 }, (_, i) => `
+            <article class="beat">
+              <div class="beat-head"><span class="beat-num">单元 ${i + 1}</span></div>
+              ${text(`w6.units.${i}.place`, "地图 / 场合（无专名）")}
+              ${pills(`w6.units.${i}.fn`, FUNCS)}
+              ${textarea(`w6.units.${i}.cost`, "代价", 56)}
+              ${pills(`w6.units.${i}.kind`, ["期限", "账本", "聚会"])}
+              ${pills(`w6.units.${i}.survive`, ["会散", "还在"])}
+            </article>`).join("")}
+        </section>`;
+    }
+    if (w.extra === "blind") {
+      return `
+        ${gfCard(7, "通勤只带这一页。禁止回想原文章节。")}
+        <section class="card stack" id="sec-blind">
+          <h3>盲写 6 单元</h3>
+          ${textarea("w7.see", "本段结束读者必须看见什么", 56)}
+          ${Array.from({ length: 6 }, (_, i) => beatCard(`w7.blind.${i}`, i + 1)).join("")}
+        </section>
+        <section class="card stack" id="sec-gap">
+          <h3>三类差距</h3>
+          <p class="hint">先写完上面，再翻原文。只圈你习惯漏的那一项。</p>
+          ${text("w7.src", "对照材料")}
+          ${Array.from({ length: 6 }, (_, i) => `
+            <article class="beat">
+              <div class="beat-head"><span class="beat-num">${i + 1}</span></div>
+              ${textarea(`w7.gap.${i}.orig`, "原文怎么走", 56)}
+              ${pills(`w7.gap.${i}.kind`, ["漏缓冲", "代价不够狠", "把信息差写成正面打架"])}
+            </article>`).join("")}
+          <label class="field-label">我习惯漏的是</label>
+          ${pills("w7.habit", ["缓冲", "代价", "信息差"])}
+        </section>`;
+    }
+    if (w.extra === "own") {
+      return `
+        ${gfCard(8, "先过四问，再写大纲。")}
+        <section class="card stack" id="sec-own">
+          <h3>第一卷大纲</h3>
+          ${text("w8.stage", "舞台（一句话）")}
+          ${textarea("w8.see", "本卷结束读者必须看见什么", 64)}
+          ${Array.from({ length: 8 }, (_, i) => `
+            <article class="beat">
+              <div class="beat-head"><span class="beat-num">单元 ${i + 1}</span></div>
+              ${text(`w8.units.${i}.place`, "地图 / 场合")}
+              ${pills(`w8.units.${i}.fn`, FUNCS)}
+              ${textarea(`w8.units.${i}.cost`, "代价", 56)}
+              ${pills(`w8.units.${i}.survive`, ["会散", "还在"])}
+            </article>`).join("")}
+          <h3>正文三章（周末）</h3>
+          ${[1, 2, 3].map((n) => `
+            <article class="beat">
+              <div class="beat-head"><span class="beat-num">第 ${n} 章</span></div>
+              ${text(`w8.ch.${n}.unit`, "对应单元")}
+              ${pills(`w8.ch.${n}.done`, ["未写", "写完"])}
+            </article>`).join("")}
+        </section>
+        <section class="card stack" id="sec-contract">
+          <h3>后续卷读者契约</h3>
+          <p class="hint sage">每卷一句。不铺三百万字地图。</p>
+          ${[2, 3, 4].map((n) => `
+            <div>
+              <label class="field-label">第 ${n} 卷结束时，读者必须看见</label>
+              ${textarea(`w8.contract.${n}`, "", 56)}
+            </div>`).join("")}
+        </section>`;
+    }
+    return "";
+  };
+
+  const commuteLock = (w, which) => `
+    <div class="now-banner lock">
+      <div class="kicker">${which === "morning" ? "早通勤 · 60 分钟" : "晚通勤 · 40 分钟"}</div>
+      <h2>请锁屏。只听，只说。</h2>
+      <p>${esc(which === "morning" ? w.morning : w.evening)}</p>
+      <p>车里只抓四件事：谁要什么、谁挡住、付了什么代价、这一段结束读者看见了什么。</p>
+    </div>
+    <section class="card">
+      <h3>若已停车，只扫一眼锁死链</h3>
+      <p class="chain">${esc(w.lock)}</p>
+    </section>
+    ${oralCard(w.id, 12)}`;
+
+  const renderToday = () => {
+    const w = weekOf();
+    const slot = slotNow();
+    state.weekId = w.id;
+    let body = "";
+    if (slot === "night") {
+      body = `<div class="now-banner night">
+        <div class="kicker">21:40 以后</div>
+        <h2>零写作。请睡。</h2>
+        <p>这个点写出来的大纲会假。漏了就顺延一周，不熬夜补。</p>
+      </div>`;
+    } else if (slot === "morning" || slot === "evening") {
+      body = commuteLock(w, slot);
+    } else if (slot === "lunch") {
+      body = `<div class="now-banner">
+        <div class="kicker">午休 · 25–40 分钟</div>
+        <h2>先吃饭，再写 2–4 场。</h2>
+        <p>${esc(w.lunchHint)}</p>
+      </div>${lunchPanel(w)}`;
+    } else if (slot === "weekend") {
+      body = `<div class="now-banner">
+        <div class="kicker">周末书桌 · ${w.id === 6 ? "5–6 小时" : "3–5 小时"}</div>
+        <h2>${esc(w.title)}</h2>
+        <p>${esc(w.weekend)}</p>
+      </div>${weekendBody(w)}`;
+    } else {
+      const next = new Date().getHours() < 12 ? "午休 12:30" : "晚通勤 21:00";
+      body = `<div class="now-banner">
+        <div class="kicker">工作时间</div>
+        <h2>现在不写。下一场是${next}。</h2>
+        <p>第 ${w.id} 周 · ${esc(w.title)}。锁死链：${esc(w.lock)}</p>
+      </div>
+      <section class="card">
+        <h3>本周早通勤</h3>
+        <p class="lede">${esc(w.morning)}</p>
+      </section>`;
+    }
+    return shell("今日", `第 ${w.id} 周 · ${w.title}`, "按你的作息只显示当前该做的事。开车时段不提供填表。", body, {
+      extra: weekPicker(),
+    });
+  };
+
+  const weekPicker = () => `
+    <label class="field-label" style="margin:0">我正在第几周</label>
+    <select id="weekPick" class="week-pick">
+      ${WEEKS.map((w) => `<option value="${w.id}" ${weekOf().id === w.id ? "selected" : ""}>第 ${w.id} 周 · ${w.title}</option>`).join("")}
+    </select>`;
+
+  const jumpBar = (items) => `
+    <div class="slots" data-role="jump">
+      ${items.map(([id, name]) => `<button type="button" data-jump="${id}">${name}</button>`).join("")}
+    </div>`;
+
+  const weekendBody = (w) => {
+    if (w.extra === "light") {
+      return jumpBar([["sec-douluo", "斗罗"], ["sec-hp", "哈利波特"], ["sec-qing", "庆余年"], ["sec-list", "功能清单"]]) + extraWeekend(w);
+    }
+    if (w.extra === "merge") {
+      return jumpBar([["sec-gf", "四问"], ["sec-merge", "合并卷"]]) + gfCard(6, "") + extraWeekend(w);
+    }
+    if (w.extra === "blind") {
+      return jumpBar([["sec-gf", "四问"], ["sec-blind", "盲写"], ["sec-gap", "差距"]]) + extraWeekend(w);
+    }
+    if (w.extra === "own") {
+      return jumpBar([["sec-gf", "四问"], ["sec-own", "第一卷"], ["sec-contract", "读者契约"]]) + extraWeekend(w);
+    }
+    return jumpBar([["sec-gf", "四问"], ["sec-loop", "闭环卡"], ["sec-replace", "替换大纲"], ["sec-oral", "12 句"]])
+      + gfCard(w.id, w.gfHint) + loopCard(w) + replaceCard(w) + extraWeekend(w) + oralCard(w.id);
+  };
+
+  const renderWeek = () => {
+    const w = WEEKS.find((x) => x.id === state.weekId) || WEEKS[0];
+    const slot = state.slot;
+    const slotBar = `
+      <div class="slots" data-role="slots">
+        ${[["morning", "早通勤"], ["lunch", "午休"], ["evening", "晚通勤"], ["weekend", "周末"]].map(([id, name]) =>
+          `<button type="button" class="${slot === id ? "active" : ""}" data-slot="${id}">${name}</button>`
+        ).join("")}
+      </div>`;
+    let body = slotBar;
+    if (slot === "morning") body += commuteLock(w, "morning");
+    else if (slot === "evening") body += commuteLock(w, "evening");
+    else if (slot === "lunch") body += lunchPanel(w);
+    else body += weekendBody(w);
+    return shell(
+      `第 ${w.id} 周`,
+      w.title,
+      w.lock,
+      `<p class="lede" style="margin-bottom:18px">${esc(w.weekend)}</p>
+       <div class="week-meta">
+         <span class="chip">${esc(w.short)}</span>
+         ${w.id !== 5 ? '<span class="chip">周末交替换大纲</span>' : '<span class="chip">本周不写替换大纲</span>'}
+       </div>
+       ${body}`,
+    );
+  };
+
+  const renderDemo = () => shell(
+    "示范",
+    "基督山伯爵",
+    "格式示范，不是第 1 周的答案。看完关上，到练习里另写。",
+    `
+    <p class="hint" style="margin-bottom:16px">合格线：合上本页，能用不超过 12 句无专名讲完；每一行有功能、有代价；金手指第 4 问能指出三场。专名一出现，你在背小说，不在练大纲。</p>
+    <div class="grid-2">
+      <section class="card stack">
+        <h3>不合格 · 事件复述</h3>
+        <p class="bad">邓蒂斯被维尔福关进伊夫堡</p>
+        <p class="lede">功能：没有</p>
+        <p class="lede">代价：没有</p>
+      </section>
+      <section class="card stack">
+        <h3>合格 · 功能</h3>
+        <p class="good">返乡的年轻人被嫉妒者构陷入狱，婚约与前途同时作废</p>
+        <p class="lede">功能：压屈</p>
+        <p class="lede">代价：失去自由、姓名和可回去的生活</p>
+      </section>
+    </div>
+    <section class="card">
+      <h3>闭环卡</h3>
+      <p class="lede" style="margin:8px 0 12px">信息优势复仇。冲突引擎：脸面、财宝、情爱、理想。结束时：构陷者按罪被收回；布局者赢了，但回不到入狱前的自己。</p>
+      ${[
+        ["压屈", "返乡的年轻人被嫉妒者构陷入狱，婚约与前途同时作废", "失去自由、姓名、可回去的生活"],
+        ["发育", "狱中老人用余生传授语言、历史，以及一笔无人认领的财富位置", "老人死在牢里；年轻人把余生押在这笔秘密上"],
+        ["立约", "他把余生立成一笔账：用真相和钱，把构陷者连本带利收回", "放弃「出狱后过普通日子」这条路"],
+        ["换图", "越狱后先取走埋藏的财富，换一副能走进仇人阶层的身份", "真名必须死掉"],
+        ["缓冲", "以慈善家面目进入社交圈，建立看起来无害的日常", "必须维持体面，不能当场揭穿"],
+        ["验货", "第一次用信息差，让一名仇人在公开场合名誉破产", "露出「有人在布局」的气味"],
+        ["反转", "仇人开始互咬，布局几乎暴露", "若现在亮真身，信息差一次性烧光"],
+        ["回收", "按每个人的罪收回婚姻、财产、自由或性命", "赢了账，输了回家的资格"],
+      ].map(([fn, a, c], i) => `
+        <div class="demo-beat">
+          <span class="beat-num">${i + 1}</span>
+          <div>
+            <span class="tag">${fn}</span>
+            <p>${a}</p>
+            <p class="lede" style="margin-top:4px">代价：${c}</p>
+          </div>
+        </div>`).join("")}
+      <p class="lede" style="margin-top:14px">周末口述：被当众作废前途的人进了不审而判的牢；牢里用余生换来知识与一笔秘密财富；他把复仇立成有利息的账；逃出后先换地图、换身份；用无害的日常挨近仇人；小收回一次，证明信息差能当武器；差点击穿，只好继续藏；最后连本带利结账，自己也回不去了。</p>
+    </section>
+    <section class="card stack">
+      <h3>金手指四问</h3>
+      <p>他知道仇人不知道的事，并且有钱把这些事买成命运。</p>
+      <p>1. 普通人无法同时掌握仇人的全部秘密，以及买通整个阶层的资本。</p>
+      <p>2. 不能公开以真名复仇；不能让对方在无知中痛快死掉。</p>
+      <p>3. 过早亮出真身，后面变成打架；或自己变成另一个构陷者。</p>
+      <p>4. 狱中传授、换身份进入仇人圈子、第一次公开小收回——删掉代价，这三场会散。</p>
+    </section>
+    <div class="actions">
+      <button class="btn primary" data-go="week" data-week="1">去第 1 周自己写</button>
+    </div>`,
+  );
+
+  const renderGuide = () => shell(
+    "用法",
+    "三件东西，四个时段",
+    "闭环卡是读懂原作；替换大纲是你自己写；12 句是开车时的脱稿稿。工作日只听、想、说、落三行，真正写卡放周末。",
+    `
+    ${jumpBar([["sec-what", "三件东西"], ["sec-gf-note", "金手指四问"], ["sec-when", "四个时段"], ["sec-week", "一周一共多久"], ["sec-phone", "手机怎么用"]])}
+
+    <section class="card stack" id="sec-what">
+      <h3>闭环卡是什么</h3>
+      <div class="term-meta">
+        <span class="chip">读原作</span>
+        <span class="chip">8–12 场</span>
+        <span class="chip">周末组装 · 约 1 小时</span>
+      </div>
+      <p>把一整段故事压成一张功能链，不是事件年表。每一行只写三件事：无专名动作（发生了什么功能）、功能标签（压屈 / 立约 / 发育 / 验货 / 反转 / 换图 / 回收 / 缓冲）、代价（这一场付出了什么；没有就标「平推」）。表头再写冲突引擎，以及「这一环结束时读者必须看见什么」。</p>
+      <p class="lede">用来干什么：让你能合上原书，用不超过 12 句讲完这一环。讲不出来，说明还停在背人名。周末写替换大纲时，锁死的就是这张卡上的功能顺序，不是萧炎或克莱恩做过什么。</p>
+      <p class="lede">什么时候填：工作日午休每天只钉 2–4 场；周末把五天的三行拼成完整一页。不要在车上填，也不要回填全书细纲。</p>
+    </section>
+
+    <section class="card stack">
+      <h3>替换大纲是什么</h3>
+      <div class="term-meta">
+        <span class="chip">你自己写</span>
+        <span class="chip">锁功能 · 换皮相</span>
+        <span class="chip">周末 2–3 小时（第 6 周 5–6 小时）</span>
+      </div>
+      <p>用闭环卡上的同一条功能链，换成你自己的舞台和金手指，写成 6–12 场新大纲。禁止出现原作人名、门派、招式。每场必须有代价；写不出代价就删这场，不要堆打斗。</p>
+      <p class="lede">用来干什么：这是训练本体。闭环卡证明你读懂了；替换大纲才证明你能写。第 5 周例外——那周只对照功能，不写替换，把精力留给第 6 周合并卷。</p>
+      <p class="lede">自检：至少三场勾「删掉金手指代价会散」。散不掉，回去改金手指，不要加对手。</p>
+    </section>
+
+    <section class="card stack">
+      <h3>12 句是什么</h3>
+      <div class="term-meta">
+        <span class="chip">通勤口述稿</span>
+        <span class="chip">不超过 12 句</span>
+        <span class="chip">周末录 · 早通勤听</span>
+      </div>
+      <p>把闭环卡压缩成 12 句以内的无专名口语。不是章节目录，是你能在堵车时讲完的一条链。一遍大约 8–12 分钟。专名太多就重讲，直到像在讲别人的故事。</p>
+      <p class="lede">用来干什么：早通勤的输入、晚通勤的输出、周末的第一道验收门（合上笔记能讲完）。没有这 12 句，车上只能重听小说，训练会退回「背事件」。</p>
+      <p class="lede">什么时候写：周末拼完闭环卡之后录给自己听，下周早通勤只听这一页。车上不看屏幕、不改稿。</p>
+    </section>
+
+    <section class="card stack" id="sec-gf-note">
+      <h3>金手指四问（跟这三件配套）</h3>
+      <p>半页，四句话：破了哪条规则、不能做什么、用错了怎样、哪三场没这个代价会散。车里只记第 4 问。答不出第 4 问，金手指就是装饰，替换大纲会在中后期塌掉。</p>
+    </section>
+
+    <section class="card" id="sec-when">
+      <h3>四个时段具体做什么</h3>
+      <div class="time-row">
+        <div class="when">早通勤</div>
+        <div class="dur">60 分钟</div>
+        <div>
+          <p>约 8:40 出门，开车。只听或默背，不看手机。</p>
+          <p class="lede" style="margin-top:6px">已读过的书：只过自己的 12 句，或在脑子里走「功能 → 代价 → 下一场由谁逼出来」。未读过的书：听有声书 / 缩写，只抓四件事——谁要什么、谁挡住、付了什么代价、这一段结束读者看见了什么。</p>
+          <p class="lede" style="margin-top:6px">不做什么：填表、看屏幕、重听已经会的全书。</p>
+        </div>
+      </div>
+      <div class="time-row">
+        <div class="when">午休</div>
+        <div class="dur">25–40 分钟</div>
+        <div>
+          <p>12:30–14:00 先吃饭，再用剩下的时间写字。这是工作日唯一允许打开练习台的时段。</p>
+          <p class="lede" style="margin-top:6px">把早上听懂的 2–4 场写入「午休三行」：一句无专名动作、一个功能、一个代价。写不出来留空，不要翻原书或 xlsx 把表填满。金手指四问每题最多补一句。</p>
+          <p class="lede" style="margin-top:6px">不做什么：通读细纲、写替换大纲、用五个午休硬写长文。</p>
+        </div>
+      </div>
+      <div class="time-row">
+        <div class="when">晚通勤</div>
+        <div class="dur">40 分钟</div>
+        <div>
+          <p>21:00 下班后开车。不听新书。用这 40 分钟把今天的场次无专名口述一遍。</p>
+          <p class="lede" style="margin-top:6px">讲卡壳的地方，就是周末闭环卡要写的行。有余力做替换预演：同一条功能链，换你自己的金手指，在脑子里走几场，不要求完美。</p>
+          <p class="lede" style="margin-top:6px">不做什么：边开边发语音、边开边看 12 句。到家若还记得卡壳的一场，用 2 分钟记在午休页最底下；不记得就睡。</p>
+        </div>
+      </div>
+      <div class="time-row">
+        <div class="when">周末</div>
+        <div class="dur">3–5 小时</div>
+        <div>
+          <p>两天里选一天为主、另一天收尾。这是唯一的书桌时间。</p>
+          <p class="lede" style="margin-top:6px">顺序固定：① 把五天的三行拼成闭环卡 + 金手指四问（约 1 小时）② 合上笔记口述不超过 12 句，讲不顺就改卡（约 20 分钟）③ 写替换大纲（2–3 小时）④ 录下周 12 句给自己听。</p>
+          <p class="lede" style="margin-top:6px">第 5 周不写替换大纲。第 6 周合并卷加到 5–6 小时、一次写完。第 8 周的 3 章正文也只放周末。</p>
+          <p class="lede" style="margin-top:6px">整个周末被占：课程顺延 7 天。21:40 以后零写作，不熬夜补。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card stack" id="sec-week">
+      <h3>普通一周的时间账</h3>
+      <p>通勤合计约 8 小时，但只能做听、想、说。真正写卡和写大纲，压缩在周末那 3–5 小时。午休五天合计约 2–3 小时，只负责防止周末面对空白页。</p>
+      <p class="lede">验收只在周末关两道门：能用不超过 12 句无专名讲完本周闭环；交出替换大纲（第 5 周除外）。工作日不验收字数。</p>
+    </section>
+
+    <section class="card stack" id="sec-phone">
+      <h3>手机怎么用（上班不带电脑）</h3>
+      <p>能看、能填、自动保存在这台手机的浏览器里。电脑和手机是两份进度，周末用「复制进度」对一下。</p>
+      <p class="lede">① 用 <strong>Safari</strong>（iPhone）或 Chrome（安卓）打开页面。不要用微信、钉钉里的内置浏览器——那里经常存不住、也加不了主屏幕。</p>
+      <p class="lede">② 分享 → <strong>添加到主屏幕</strong>。以后午休点那个图标就能填，不必翻文件夹。</p>
+      <p class="lede">③ 午休打开「今日」，只显示今天该写的 2–4 场。打字会立刻保存，不必找保存按钮。</p>
+      <p class="lede">④ 周末打开电脑上的同一页，到「规则」把手机复制的进度贴进去；或反过来，把电脑进度贴到手机。</p>
+      <p class="lede">没有网址时：把 <code>大纲训练.html</code> 这一个文件发到手机（隔空投送 / 文件传输助手转 Safari），用 Safari 打开后再加到主屏幕。三个散文件在 iPhone「文件」里常常丢样式，不要拆开传。</p>
+      <div class="actions">
+        <button class="btn" data-go="demo">看示范卡长什么样</button>
+        <button class="btn primary" data-go="today">回到今日</button>
+      </div>
+    </section>`,
+  );
+
+  const renderRules = () => shell(
+    "规则",
+    "开车用脑子，午休落三行，周末才写",
+    "目标：脱离原作专名，讲出并写出同样好用的大纲。",
+    `
+    <section class="card">
+      <dl class="rules">
+        <dt>早通勤 60 分钟</dt>
+        <dd>已读书禁止重听全书，只过 12 句。未读书听缩写，只抓四件事。不看屏幕。</dd>
+        <dt>午休 12:30–14:00</dt>
+        <dd>先吃饭。剩 25–40 分钟写 2–4 场。写不出来留空，不要查原书。</dd>
+        <dt>晚通勤 40 分钟</dt>
+        <dd>无专名口述。卡壳的场就是周末要写的行。不要边开边发语音。</dd>
+        <dt>21:40 以后</dt>
+        <dd>零写作。漏了就顺延 7 天，不熬夜补。</dd>
+        <dt>周末 3–5 小时</dt>
+        <dd>拼闭环卡 → 口述不超过 12 句 → 写替换大纲 → 录下周 12 句。第 6 周一次写完 5–6 小时。</dd>
+        <dt>两道验收门</dt>
+        <dd>能用不超过 12 句无专名讲完本周闭环；交出替换大纲（第 5 周除外）。</dd>
+      </dl>
+    </section>
+    <section class="card stack">
+      <h3>显示模式</h3>
+      <p class="lede">选一次，这台设备会记住。护眼给午休，夜间给晚上，墨白给阳光下。</p>
+      ${themeGrid()}
+    </section>
+    <section class="card stack">
+      <h3>数据（手机 ↔ 电脑）</h3>
+      <p class="lede">填写自动保存在<strong>当前这台设备</strong>的浏览器里。手机午休写的内容，电脑周末看不见，除非复制过来。</p>
+      <div class="actions">
+        <button class="btn primary" id="copyBtn">复制进度</button>
+        <button class="btn" id="shareBtn">发给另一台设备</button>
+        <button class="btn" id="exportBtn">下载 JSON</button>
+      </div>
+      <label class="field-label">从另一台设备贴进来</label>
+      <textarea id="backupBox" class="backup-box" placeholder="把复制的进度整段贴在这里，再点下面「导入这段」"></textarea>
+      <div class="actions">
+        <button class="btn primary" id="importTextBtn">导入这段</button>
+        <button class="btn" id="importBtn">从文件导入</button>
+        <input type="file" id="importFile" accept="application/json" class="hidden" />
+      </div>
+    </section>`,
+  );
+
+  const shell = (kicker, title, lede, body, opts = {}) => `
+    <header class="mbar">
+      <button type="button" class="mbar-btn" data-nav="open" aria-label="打开菜单">☰</button>
+      <div class="mbar-title">大纲训练</div>
+      <div class="save-ind${state.savedAt ? " ok" : ""}">${state.savedAt ? "已保存" : "自动保存"}</div>
+    </header>
+    <div class="scrim" data-nav="close"></div>
+    <aside id="nav">
+      <button type="button" class="nav-close" data-nav="close">关闭</button>
+      <div class="brand"><em>大纲训练</em><small>八周 · 脱稿讲功能链</small></div>
+      <button class="nav-item ${state.page === "today" ? "active" : ""}" data-go="today">今日</button>
+      <div class="nav-label">课程</div>
+      ${WEEKS.map((w) => `
+        <button class="nav-item ${state.page === "week" && state.weekId === w.id ? "active" : ""}" data-go="week" data-week="${w.id}">
+          <span class="idx">${w.id}</span>${w.title}
+          <span class="dot ${weekProgress(w.id) ? "on" : ""}"></span>
+        </button>`).join("")}
+      <div class="nav-label">参考</div>
+      <button class="nav-item ${state.page === "guide" ? "active" : ""}" data-go="guide">用法说明</button>
+      <button class="nav-item ${state.page === "demo" ? "active" : ""}" data-go="demo">示范卡</button>
+      <button class="nav-item ${state.page === "rules" ? "active" : ""}" data-go="rules">规则</button>
+      <div class="nav-foot">工作日不验收字数。<br>留空比抄原书好。${themeNav()}</div>
+    </aside>
+    <main id="main">
+    <div class="canvas">
+      <div class="topbar">
+        <div>
+          <div class="kicker">${esc(kicker)}</div>
+          <h1>${esc(title)}</h1>
+          <p class="lede">${esc(lede)}</p>
+        </div>
+        <div>
+          ${opts.extra || ""}
+          <div class="save-ind${state.savedAt ? " ok" : ""}">${state.savedAt ? "已保存" : "自动保存"}</div>
+        </div>
+      </div>
+      ${body}
+    </div>
+    </main>`;
+
+  const writeHash = () => {
+    let h = state.page;
+    if (state.page === "week") h = `w${state.weekId}-${state.slot}`;
+    const next = "#" + h;
+    if (location.hash !== next) history.replaceState(null, "", next);
+  };
+
+  const applyHash = () => {
+    const h = decodeURIComponent((location.hash || "").replace(/^#/, ""));
+    if (!h || h === "today") { state.page = "today"; return; }
+    if (h === "guide" || h === "demo" || h === "rules") { state.page = h; return; }
+    const m = h.match(/^w(\d+)(?:-(lunch|morning|evening|weekend))?$/);
+    if (m) {
+      state.page = "week";
+      state.weekId = Math.max(1, Math.min(8, Number(m[1])));
+      if (m[2]) state.slot = m[2];
+    }
+  };
+
+  const setNavOpen = (open) => {
+    const nav = document.getElementById("nav");
+    const scrim = document.querySelector(".scrim");
+    if (nav) nav.classList.toggle("open", open);
+    if (scrim) scrim.classList.toggle("on", open);
+    document.body.classList.toggle("nav-lock", open);
+  };
+
+  const render = () => {
+    applyTheme(currentTheme().id, false);
+    setNavOpen(false);
+    const root = document.getElementById("app");
+    if (state.page === "today") root.innerHTML = renderToday();
+    else if (state.page === "week") root.innerHTML = renderWeek();
+    else if (state.page === "demo") root.innerHTML = renderDemo();
+    else if (state.page === "guide") root.innerHTML = renderGuide();
+    else root.innerHTML = renderRules();
+    writeHash();
+  };
+
+  const dumpStore = () => JSON.stringify(store, null, 2);
+
+  const loadStore = (raw) => {
+    store = JSON.parse(raw);
+    localStorage.setItem(KEY, JSON.stringify(store));
+    state.savedAt = Date.now();
+    render();
+  };
+
+  const copyStore = async () => {
+    const text = dumpStore();
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const box = document.getElementById("backupBox");
+      if (box) {
+        box.value = text;
+        box.select();
+        document.execCommand("copy");
+      } else {
+        window.prompt("复制下面整段", text);
+        return;
+      }
+    }
+    const el = document.querySelector(".save-ind");
+    if (el) { el.textContent = "已复制"; el.classList.add("ok"); }
+  };
+
+  document.addEventListener("click", (e) => {
+    const themeBtn = e.target.closest("button[data-theme]");
+    if (themeBtn) {
+      applyTheme(themeBtn.dataset.theme);
+      return;
+    }
+    const navBtn = e.target.closest("[data-nav]");
+    if (navBtn) {
+      setNavOpen(navBtn.dataset.nav === "open");
+      return;
+    }
+    const go = e.target.closest("[data-go]");
+    if (go) {
+      state.page = go.dataset.go;
+      if (go.dataset.week) {
+        state.weekId = Number(go.dataset.week);
+        state.slot = slotNow() === "weekend" ? "weekend" : (slotNow() === "lunch" ? "lunch" : "morning");
+        if (state.slot === "night" || state.slot === "work") state.slot = "lunch";
+      }
+      render();
+      window.scrollTo(0, 0);
+      return;
+    }
+    const slotBtn = e.target.closest("[data-slot]");
+    if (slotBtn) {
+      state.slot = slotBtn.dataset.slot;
+      render();
+      return;
+    }
+    const dayBtn = e.target.closest("[data-lunch-day]");
+    if (dayBtn) {
+      state.lunchDay = Number(dayBtn.dataset.lunchDay);
+      render();
+      return;
+    }
+    const jump = e.target.closest("[data-jump]");
+    if (jump) {
+      setNavOpen(false);
+      const target = document.getElementById(jump.dataset.jump);
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+    const setBtn = e.target.closest("[data-set][data-path]");
+    if (setBtn) {
+      setVal(setBtn.dataset.path, setBtn.dataset.set);
+      setBtn.parentElement.querySelectorAll(".pill").forEach((p) => {
+        p.classList.toggle("on", p.dataset.set === setBtn.dataset.set);
+      });
+      return;
+    }
+    const tog = e.target.closest("[data-toggle]");
+    if (tog) {
+      const path = tog.dataset.toggle;
+      const cur = new Set(String(get(path, "")).split(",").filter(Boolean));
+      if (cur.has(tog.dataset.set)) cur.delete(tog.dataset.set);
+      else cur.add(tog.dataset.set);
+      setVal(path, [...cur].join(","));
+      tog.classList.toggle("on");
+      return;
+    }
+    if (e.target.id === "copyBtn") {
+      copyStore();
+      return;
+    }
+    if (e.target.id === "shareBtn") {
+      const text = dumpStore();
+      if (navigator.share) {
+        navigator.share({ title: "大纲训练备份", text }).catch(() => copyStore());
+      } else {
+        copyStore();
+      }
+      return;
+    }
+    if (e.target.id === "exportBtn") {
+      const blob = new Blob([dumpStore()], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "大纲训练备份.json";
+      a.click();
+      return;
+    }
+    if (e.target.id === "importTextBtn") {
+      const box = document.getElementById("backupBox");
+      try {
+        loadStore(box.value);
+      } catch {
+        alert("这段进度无法读取，确认是整段复制的 JSON");
+      }
+      return;
+    }
+    if (e.target.id === "importBtn") {
+      document.getElementById("importFile").click();
+    }
+  });
+
+  document.addEventListener("change", (e) => {
+    if (e.target.id === "weekPick") {
+      setVal("meta.currentWeek", e.target.value);
+      render();
+      return;
+    }
+    if (e.target.id === "importFile" && e.target.files[0]) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try { loadStore(reader.result); }
+        catch { alert("备份文件无法读取"); }
+      };
+      reader.readAsText(e.target.files[0]);
+    }
+  });
+
+  document.addEventListener("input", (e) => {
+    const el = e.target.closest("[data-path]");
+    if (!el || el.dataset.set) return;
+    setVal(el.dataset.path, el.value);
+  });
+
+  applyHash();
+  render();
+})();
+
+  </script>
+</body>
+</html>
