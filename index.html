@@ -929,6 +929,19 @@ body.player-on #main {
     if (d === 0 || d === 6) return 0;
     return d - 1;
   };
+  const courseDayOf = (w) => {
+    const n = Number(get(`w${w.id}.courseDay`, 0));
+    if (Number.isNaN(n)) return 0;
+    return Math.max(0, Math.min(5, n));
+  };
+  const activeDayIndex = (w) => Math.min(courseDayOf(w), 4);
+  const isWeekendCourse = (w) => courseDayOf(w) >= 5;
+  const courseDayName = (w) => {
+    const d = courseDayOf(w);
+    if (d >= 5) return "周末交卷";
+    const topic = (w.lunch && w.lunch[d]) || `第 ${d + 1} 天`;
+    return `第 ${d + 1} 天 · ${topic}`;
+  };
 
   const WEEKDAY_NAMES = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
   const WEEKS = [
@@ -1154,16 +1167,18 @@ body.player-on #main {
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-  const slotNow = () => {
-    const d = new Date();
-    const day = d.getDay();
-    const hm = d.getHours() * 60 + d.getMinutes();
-    if (day === 0 || day === 6) return "weekend";
+  const clockSlot = () => {
+    const hm = new Date().getHours() * 60 + new Date().getMinutes();
+    if (hm >= 22 * 60 || hm < 7 * 60) return "night";
     if (hm >= 8 * 60 + 20 && hm <= 10 * 60) return "morning";
     if (hm >= 12 * 60 + 30 && hm < 14 * 60) return "lunch";
     if (hm >= 21 * 60 && hm < 22 * 60) return "evening";
-    if (hm >= 22 * 60 || hm < 7 * 60) return "night";
     return "work";
+  };
+  const slotNow = (w) => {
+    const week = w || weekOf();
+    if (isWeekendCourse(week)) return "weekend";
+    return clockSlot();
   };
 
   const weekOf = () => WEEKS.find((w) => w.id === Number(get("meta.currentWeek", 1))) || WEEKS[0];
@@ -1175,12 +1190,11 @@ body.player-on #main {
   };
   const lunchTopic = (w) => {
     if (!w.lunch || !w.lunch.length) return "";
-    return w.lunch[Math.min(weekdayIndex(), w.lunch.length - 1)];
+    return w.lunch[Math.min(activeDayIndex(w), w.lunch.length - 1)];
   };
   const dayBook = (w, dayI) => {
-    const weekend = dayI == null && (slotNow() === "weekend" || slotNow() === "night");
-    if (weekend) return w.book;
-    const i = dayI == null ? weekdayIndex() : dayI;
+    if (dayI == null && isWeekendCourse(w)) return w.book;
+    const i = dayI == null ? activeDayIndex(w) : dayI;
     if (w.id === 5) {
       if (i <= 1) return "斗罗大陆（大赛功能位）";
       if (i <= 3) return "哈利波特与魔法石（课堂咒语何时兑现）";
@@ -1201,8 +1215,8 @@ body.player-on #main {
     if (w.extra === "merge") return "不写长文。只记：这个单元删掉金手指代价还在吗？";
     if (w.extra === "blind") return "可空过，或只写一句本段读者契约";
     if (w.extra === "own") return "最多写一句读者契约或一个单元标题";
-    if (w.id === 3 && weekdayIndex() === 2) return "金手指四问各补一句（廷根）";
-    if (w.id === 4 && weekdayIndex() === 4) return "同一句模板，斗破 / 蛊真人 / 凡人各讲一遍代价";
+    if (w.id === 3 && activeDayIndex(w) === 2) return "金手指四问各补一句（廷根）";
+    if (w.id === 4 && activeDayIndex(w) === 4) return "同一句模板，斗破 / 蛊真人 / 凡人各讲一遍代价";
     if (topic) return `写《${book}》的「${topic}」2 场：无专名动作 + 功能 + 代价`;
     return w.lunchHint;
   };
@@ -1275,7 +1289,7 @@ body.player-on #main {
   const oralCard = (id, n = 12) => `
     <section class="card" id="sec-oral">
       <h3>通勤 12 句 · ${esc(weekById(id).book)}</h3>
-      <p class="hint sage" style="margin-bottom:12px">把《${esc(weekById(id).title)}》闭环卡压成 12 句无专名口语。周末录给自己听。开车时不看屏幕。专名太多就重讲。</p>
+      <p class="hint sage" style="margin-bottom:12px">把《${esc(weekById(id).title)}》闭环卡压成 12 句无专名口语。专名太多就重讲。</p>
       <div class="oral">
         ${Array.from({ length: n }, (_, i) => `
           <div class="oral-line">
@@ -1329,10 +1343,12 @@ body.player-on #main {
     </section>`;
 
   const lunchDayTabs = (count = 5) => {
+    const w = weekById(state.weekId);
     const n = Math.max(0, Math.min(state.lunchDay, count - 1));
+    const labels = (w.lunch && w.lunch.length) ? w.lunch : DAYS;
     return `<div class="slots" data-role="lunch-day">
-      ${DAYS.slice(0, count).map((d, i) =>
-        `<button type="button" class="${n === i ? "active" : ""}" data-lunch-day="${i}">${d}</button>`
+      ${labels.slice(0, count).map((d, i) =>
+        `<button type="button" class="${n === i ? "active" : ""}" data-lunch-day="${i}">第${i + 1}天 ${esc(d)}</button>`
       ).join("")}
     </div>`;
   };
@@ -1594,18 +1610,37 @@ body.player-on #main {
     if (slot === "evening") return { read: "不听新书。", write: w.evening };
     if (slot === "weekend") return { read: hasLoop(w) ? `不读新章节。用五天午休的三行拼《${w.title}》的闭环卡。` : "不读新书。", write: w.weekend };
     if (slot === "night") return { read: "睡。", write: "零写作。漏了就顺延一周。" };
-    const next = new Date().getHours() < 12 ? "午休 12:30 写下面这场" : "晚通勤 21:00 口述今天的场";
-    return { read: `下一场是${next}。先看清今天要干什么。`, write: lunchWriteLine(w) };
+    return { read: w.morning, write: lunchWriteLine(w) };
+  };
+
+  const progressCard = (w) => {
+    const cur = courseDayOf(w);
+    const days = (w.lunch || DAYS).map((name, i) => [i, `第${i + 1}天 ${name}`]);
+    days.push([5, "周末交卷"]);
+    return `
+      <section class="card stack">
+        <h3>我做到哪了</h3>
+        <p class="lede">按你的阅读和练习进度，不按日历。日历今天是${WEEKDAY_NAMES[new Date().getDay()]}，课程停在「${esc(courseDayName(w))}」。</p>
+        <div class="slots" data-role="course-day">
+          ${days.map(([i, name]) => `<button type="button" class="${cur === i ? "active" : ""}" data-course-day="${i}">${esc(name)}</button>`).join("")}
+        </div>
+        <div class="actions">
+          ${cur > 0 ? `<button type="button" class="btn" data-course-step="-1">回到上一天</button>` : ""}
+          ${cur < 5 ? `<button type="button" class="btn primary" data-course-step="1">今天做完了，下一天</button>` : ""}
+          ${cur >= 5 && w.id < 8 ? `<button type="button" class="btn primary" data-course-next-week>本周做完，进入第 ${w.id + 1} 周</button>` : ""}
+        </div>
+      </section>`;
   };
 
   const briefingCard = (w, slot) => {
     const job = todayJob(w, slot);
-    const meta = slotMeta(slot, w);
     const steps = (w.weekendDo || []).map((s) => `<li>${esc(s)}</li>`).join("");
+    const weekendNow = isWeekendCourse(w);
+    const clock = clockSlot();
     return `
       <div class="now-banner">
-        <div class="kicker">${esc(todayStamp())} · ${esc(meta.when)}${meta.dur ? " · " + meta.dur : ""}</div>
-        <h2>今天对着《${esc(dayBook(w))}》</h2>
+        <div class="kicker">${esc(courseDayName(w))} · ${esc(todayStamp())}</div>
+        <h2>${weekendNow ? `周末交卷 · 《${esc(w.book)}》` : `对着《${esc(dayBook(w))}》· ${esc(lunchTopic(w) || w.short)}`}</h2>
         <p>${esc(w.bind)}</p>
       </div>
       <section class="card stack">
@@ -1626,17 +1661,17 @@ body.player-on #main {
         <h3>这些词本周指什么</h3>
         <dl class="glossary">
           <dt>金手指四问</dt>
-          <dd>${esc(/[。！？]$/.test(w.gfOf) ? w.gfOf : w.gfOf + "。")}工作日每题最多补一句；周末写全。第 4 问必须能指出三场。</dd>
+          <dd>${esc(/[。！？]$/.test(w.gfOf) ? w.gfOf : w.gfOf + "。")}工作日每题最多补一句；五天写完再在周末写全。第 4 问必须能指出三场。</dd>
           <dt>闭环卡</dt>
-          <dd>${esc(w.loopOf)}。${hasLoop(w) ? "证明你读懂了原作这一环，周末才填整张。" : "本周不填原作闭环卡。"}</dd>
+          <dd>${esc(w.loopOf)}。${hasLoop(w) ? "证明你读懂了原作这一环。还没读完就先不要填整张。" : "本周不填原作闭环卡。"}</dd>
           <dt>替换大纲</dt>
-          <dd>${hasReplace(w) ? `用你自己的舞台走《${w.title}》同一条功能链。这才是训练本体，周末写。` : "本周不写替换大纲。"}</dd>
+          <dd>${hasReplace(w) ? `用你自己的舞台走《${w.title}》同一条功能链。读完并写完五天三行之后再写。` : "本周不写替换大纲。"}</dd>
           <dt>午休三行</dt>
-          <dd>工作日只写今天那 2 场的草稿，周末再拼进闭环卡。留空比抄原书好。</dd>
+          <dd>先写今天这一场的草稿。留空比抄原书好。</dd>
         </dl>
       </section>
       <section class="card">
-        <h3>一天四段</h3>
+        <h3>${weekendNow ? "周末交卷顺序" : "这一天怎么安排"}</h3>
         <div class="day-plan">
           ${[
             ["morning", w.morning],
@@ -1645,7 +1680,7 @@ body.player-on #main {
             ["weekend", w.weekend],
           ].map(([id, text]) => {
             const m = slotMeta(id, w);
-            const on = (slot === id) || (slot === "work" && id === "lunch") || (slot === "night" && id === "weekend");
+            const on = weekendNow ? id === "weekend" : (id === "lunch" || id === clock);
             return `<div class="day-slot${on ? " now" : ""}">
               <div>
                 <div class="when">${m.when}</div>
@@ -1655,35 +1690,35 @@ body.player-on #main {
             </div>`;
           }).join("")}
         </div>
-        ${steps ? `<label class="field-label" style="margin-top:16px">周末交卷顺序</label><ol class="todo-list">${steps}</ol>` : ""}
+        ${steps ? (weekendNow
+          ? `<label class="field-label" style="margin-top:16px">按这个顺序交卷</label><ol class="todo-list">${steps}</ol>`
+          : `<p class="lede" style="margin-top:16px">五天三行写完再做周末交卷，现在不用打开闭环卡整张表。</p>`) : ""}
       </section>`;
   };
 
   const renderToday = () => {
     const w = weekOf();
-    const slot = slotNow();
+    const clock = clockSlot();
+    const weekendNow = isWeekendCourse(w);
+    const slot = weekendNow ? "weekend" : clock;
     state.weekId = w.id;
-    if (slot !== "weekend" && slot !== "night") state.lunchDay = weekdayIndex();
-    let body = briefingCard(w, slot);
-    if (slot === "night") {
+    state.lunchDay = activeDayIndex(w);
+    let body = progressCard(w) + briefingCard(w, slot);
+    if (clock === "night") {
       body += `<div class="now-banner night">
         <div class="kicker">21:40 以后</div>
         <h2>零写作。请睡。</h2>
-        <p>这个点写出来的大纲会假。漏了就顺延一周，不熬夜补。</p>
+        <p>这个点写出来的大纲会假。漏了就明天继续，不熬夜补。</p>
       </div>`;
-    } else if (slot === "morning" || slot === "evening") {
-      body = commuteLock(w, slot) + body;
-    } else if (slot === "lunch") {
-      body += lunchPanel(w);
-    } else if (slot === "weekend") {
+    } else if (weekendNow) {
       body += weekendBody(w);
+    } else {
+      body += lunchPanel(w);
     }
     return shell(
       "今日",
-      weekLabel(w),
-      hasLoop(w)
-        ? "先看本周是哪本书、今天读什么写什么。四问和闭环卡都绑在这一本上。"
-        : "先看本周练什么、今天读什么写什么。本周不填原作闭环卡。",
+      courseDayName(w),
+      `第 ${w.id} 周 · 《${w.book}》。进度按你做到哪一天，不是按今天星期几。`,
       body,
       { extra: weekPicker() },
     );
@@ -2420,8 +2455,9 @@ body.player-on #main {
       state.page = go.dataset.go;
       if (go.dataset.week) {
         state.weekId = Number(go.dataset.week);
-        state.slot = slotNow() === "weekend" ? "weekend" : (slotNow() === "lunch" ? "lunch" : "morning");
-        if (state.slot === "night" || state.slot === "work") state.slot = "lunch";
+        const w = weekById(state.weekId);
+        state.slot = isWeekendCourse(w) ? "weekend" : "lunch";
+        state.lunchDay = activeDayIndex(w);
       }
       render();
       window.scrollTo(0, 0);
@@ -2433,9 +2469,35 @@ body.player-on #main {
       render();
       return;
     }
+    const courseDayBtn = e.target.closest("[data-course-day]");
+    if (courseDayBtn) {
+      setVal(`w${weekOf().id}.courseDay`, Number(courseDayBtn.dataset.courseDay));
+      render();
+      window.scrollTo(0, 0);
+      return;
+    }
+    const courseStep = e.target.closest("[data-course-step]");
+    if (courseStep) {
+      const w = weekOf();
+      setVal(`w${w.id}.courseDay`, Math.max(0, Math.min(5, courseDayOf(w) + Number(courseStep.dataset.courseStep))));
+      render();
+      window.scrollTo(0, 0);
+      return;
+    }
+    const nextWeek = e.target.closest("[data-course-next-week]");
+    if (nextWeek) {
+      const w = weekOf();
+      const nid = Math.min(8, w.id + 1);
+      setVal("meta.currentWeek", nid);
+      render();
+      window.scrollTo(0, 0);
+      return;
+    }
     const dayBtn = e.target.closest("[data-lunch-day]");
     if (dayBtn) {
-      state.lunchDay = Number(dayBtn.dataset.lunchDay);
+      const i = Number(dayBtn.dataset.lunchDay);
+      state.lunchDay = i;
+      if (state.page === "today") setVal(`w${weekOf().id}.courseDay`, i);
       render();
       return;
     }
