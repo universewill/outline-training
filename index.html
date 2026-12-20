@@ -216,10 +216,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; touch-action: manipulation; }
 input[type="text"], textarea, select { font-size: 16px; }
 a { color: var(--cinnabar); }
-h1, h2, h3 { font-family: var(--serif); font-weight: 650; letter-spacing: 0.01em; line-height: 1.3; margin: 0; }
-h1 { font-size: 28px; }
-h2 { font-size: 20px; }
-h3 { font-size: 16px; }
+h1, h2, h3 { font-family: var(--sans); font-weight: 550; letter-spacing: 0; line-height: 1.35; margin: 0; }
+h1 { font-size: 20px; }
+h2 { font-size: 17px; }
+h3 { font-size: 15px; }
 p { margin: 0; }
 textarea, input[type="text"], select {
   width: 100%;
@@ -271,10 +271,12 @@ textarea:focus, input[type="text"]:focus, select:focus {
   margin-bottom: 14px;
 }
 .brand em {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-style: normal;
-  font-size: 22px;
-  color: var(--nav-title);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--nav-text);
   display: block;
 }
 .brand small {
@@ -344,12 +346,12 @@ textarea:focus, input[type="text"]:focus, select:focus {
   margin-bottom: 28px;
 }
 .kicker {
-  font-size: 12px;
-  letter-spacing: 0.16em;
+  font-size: 11px;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--gold);
-  font-weight: 600;
-  margin-bottom: 8px;
+  color: var(--muted);
+  font-weight: 500;
+  margin-bottom: 6px;
 }
 .lede { color: var(--ink-2); max-width: 46em; margin-top: 8px; }
 .save-ind {
@@ -402,6 +404,38 @@ textarea:focus, input[type="text"]:focus, select:focus {
   color: var(--lock-ink);
   border: 0;
 }
+
+.job-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.job-grid p { margin: 0; color: var(--ink); }
+.glossary { margin: 0; display: grid; gap: 12px; }
+.glossary dt { font-family: var(--serif); font-weight: 650; }
+.glossary dd { margin: 4px 0 0; color: var(--ink-2); }
+.day-plan { display: grid; gap: 0; }
+.day-slot {
+  display: grid;
+  grid-template-columns: 7.2rem 1fr;
+  gap: 12px 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  align-items: start;
+}
+.day-slot:last-of-type { border-bottom: 0; padding-bottom: 0; }
+.day-slot.now {
+  background: var(--cinnabar-soft);
+  margin: 0 -12px;
+  padding: 14px 12px;
+  border-radius: 12px;
+  border-bottom: 0;
+}
+.day-slot .when { font-family: var(--serif); font-weight: 650; }
+.day-slot .mode { font-size: 12px; color: var(--gold); margin-top: 2px; }
+.day-slot p { margin: 0; color: var(--ink-2); }
+.todo-list { margin: 8px 0 0; padding-left: 1.3em; color: var(--ink-2); }
+.todo-list li { margin: 6px 0; }
 
 .card {
   background: var(--card);
@@ -659,8 +693,10 @@ textarea:focus, input[type="text"]:focus, select:focus {
     line-height: 1;
   }
   .mbar-title {
-    font-family: var(--serif);
-    font-size: 17px;
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--nav-text);
     flex: 1;
   }
   .mbar .save-ind { color: var(--nav-muted); padding: 0; }
@@ -706,9 +742,9 @@ textarea:focus, input[type="text"]:focus, select:focus {
     padding: 16px 16px calc(48px + env(safe-area-inset-bottom));
   }
   .topbar { flex-direction: column; gap: 10px; margin-bottom: 18px; }
-  .grid-2, .cmp, .theme-grid { grid-template-columns: 1fr; }
-  .time-row { grid-template-columns: 1fr; gap: 4px; }
-  h1 { font-size: 24px; }
+  .grid-2, .cmp, .theme-grid, .job-grid { grid-template-columns: 1fr; }
+  .time-row, .day-slot { grid-template-columns: 1fr; gap: 4px; }
+  h1 { font-size: 18px; }
   .slots button { min-height: 40px; padding: 8px 14px; }
   .btn { min-height: 44px; padding: 10px 16px; }
   textarea { min-height: 96px; }
@@ -894,84 +930,170 @@ body.player-on #main {
     return d - 1;
   };
 
+  const WEEKDAY_NAMES = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
   const WEEKS = [
     {
       id: 1, title: "基督山", short: "校准",
+      book: "基督山伯爵",
+      bind: "本周只练《基督山》。金手指四问、闭环卡、替换大纲全部对着这一本填，不是斗破也不是诡秘。",
+      loopOf: "《基督山》从入狱到连本带利收回",
+      gfOf: "基督山的金手指：他知道仇人不知道的事和钱",
       lock: "获得信息优势 → 逐个连本带利收回",
       morning: "听情节或默背复仇链，只抓「信息优势何时兑现」。已会情节不要重听 15 小时全本。",
       lunchHint: "每天 2 场。写不出来留空。示范卡看完请关上。",
-      evening: "无专名口述。卡壳的场 = 周末要写的行。",
-      weekend: "闭环卡 + 金手指四问 + 6–8 场替换。录下周 12 句给自己听。",
+      evening: "无专名口述今天写的场。卡壳的场 = 周末闭环卡要写的行。",
+      weekend: "拼闭环卡 + 金手指四问 + 6–8 场替换。录下周 12 句给自己听。",
       lunch: ["入狱", "狱中发育", "越狱得财", "进入仇人圈子", "第一次收回 / 最后一次收回"],
+      dont: "抄示范卡交差、翻原书把表填满、工作日写长大纲",
+      weekendDo: [
+        "填金手指四问（基督山这条信息优势）",
+        "把五天三行拼成闭环卡：入狱 → 收回，8–12 场无专名",
+        "写替换大纲 6–8 场：同一条链，换成你的舞台",
+        "合上笔记口述不超过 12 句，录给下周早通勤听",
+      ],
       loopRows: 12, replaceRows: 8, gfHint: "金手指是「他知道仇人不知道的事和钱」。用你自己的句子。",
       extra: "demo-warn",
     },
     {
       id: 2, title: "斗破", short: "替换 A",
+      book: "斗破苍穹",
+      bind: "本周只练《斗破》退婚到父亲被带走。四问、闭环卡对着斗破填，不要开诡秘。",
+      loopOf: "《斗破》公开受辱 → 立期限 → 验货 → 打了小的来了老的 → 亲族被抽走",
+      gfOf: "斗破的金手指（药老 / 焚诀那一套）。用你自己的句子答，不要只写专名。",
       lock: "公开受辱 → 立期限 → 公开验货 → 打了小的来了老的 → 亲族被抽走",
       morning: "禁止重听小说。只过功能链：受辱、立约、小胜、验货、打了小的来了老的、亲族被抽走。",
       lunchHint: "每天把其中 2 场写成无专名。xlsx 午休不翻。",
       evening: "替换预演：换你自己的金手指走同一条链。",
       weekend: "闭环卡（退婚到父亲被带走）+ 12 场替换。写不出代价的场删除。",
       lunch: ["受辱 / 立约", "小胜 / 发育", "验货", "打了小的来了老的", "亲族被抽走"],
+      dont: "重听小说、午休翻 xlsx、把专名当答案",
+      weekendDo: [
+        "填金手指四问（斗破）",
+        "闭环卡：退婚到父亲被带走",
+        "12 场替换大纲；写不出代价的场删除",
+        "录下周 12 句",
+      ],
       loopRows: 12, replaceRows: 12, gfHint: "不要只写「药老、焚诀」。",
     },
     {
       id: 3, title: "诡秘廷根", short: "替换 B",
+      book: "诡秘之主（廷根卷）",
+      bind: "本周只练廷根这一段。四问、闭环卡对着廷根填。替换时舞台不得再是蒸汽奇幻或修仙宗门。",
+      loopOf: "廷根：误入组织 → 伪装高位 → 组织日常 → 导师之死离城 → 真相未揭",
+      gfOf: "廷根阶段的金手指：更高位格的伪装、升级可能失控、跨世界文字是信息差",
       lock: "误入组织 → 伪装高位 → 组织日常 → 导师之死离城 → 真相未揭",
       morning: "默过廷根。专门标缓冲（搬家、工资、聚会）和烧掉缓冲的场。",
       lunchHint: "金手指四问各补一句；2–4 场写入。xlsx 午休不通读。",
       evening: "口述「误入 → 伪装高位 → 日常 → 导师之死离城 → 真相未揭」。",
       weekend: "舞台不得是蒸汽奇幻或修仙宗门。缓冲至少两场。",
       lunch: ["误入 / 伪装高位", "组织日常 / 缓冲", "金手指四问", "烧掉缓冲", "离城 / 真相未揭"],
+      dont: "午休通读 xlsx、把替换舞台写成蒸汽奇幻或宗门",
+      weekendDo: [
+        "填金手指四问（廷根）",
+        "闭环卡：含至少两场缓冲，以及烧掉缓冲的场",
+        "替换大纲（舞台不得是蒸汽奇幻或修仙宗门）",
+        "录下周 12 句",
+      ],
       loopRows: 12, replaceRows: 12, gfHint: "点出：更高位格的伪装、升级可能失控、跨世界文字是信息差。",
       extra: "buffer",
     },
     {
       id: 4, title: "蛊真人", short: "代价对照",
+      book: "蛊真人（对照凡人）",
+      bind: "闭环卡、四问对着《蛊真人》一个代价闭环。周五才拿斗破、蛊真人、凡人三书比代价。不写第四份长大纲。",
+      loopOf: "《蛊真人》一个「算计成功、代价同级」的闭环",
+      gfOf: "蛊真人的金手指：算计能成，但代价必须同级",
       lock: "算计成功，代价同级",
       morning: "蛊真人只过一个代价闭环；凡人听一个逃出死地的段落。",
       lunchHint: "白赚标平推。周五用同一句模板三书比代价。",
       evening: "「得到稀缺资源 → 引来觊觎 → 赢了也必须离开」，用斗破、蛊真人、凡人各讲一遍。",
       weekend: "6 场带代价的替换 + 凡人对照半页。不写第四份长大纲。",
       lunch: ["算计的起因", "得手", "同级代价", "凡人：必须藏 / 逃出死地", "三书比代价"],
+      dont: "把白赚写成精彩、写第四份长大纲",
+      weekendDo: [
+        "填金手指四问（蛊真人）",
+        "闭环卡：一个带同级代价的闭环",
+        "6 场带代价的替换大纲",
+        "凡人对照半页：必须藏 vs 保姆金手指",
+      ],
       loopRows: 8, replaceRows: 6, gfHint: "", extra: "fanren",
     },
     {
       id: 5, title: "轻读对照", short: "功能清单",
+      book: "斗罗 / 哈利波特 / 庆余年",
+      bind: "本周没有闭环卡，也没有替换大纲。按星期几换书：一、二斗罗，三、四哈利波特，五庆余年。",
+      loopOf: "本周不写闭环卡",
+      gfOf: "周五才问庆余年：知识金手指不能变成枪。其他天只填功能清单。",
       lock: "公开验货 · 延迟兑现 · 团队功能位 · 知识不能变枪",
       morning: "一、二：斗罗大赛功能位。三、四：哈利波特课堂咒语何时兑现。五：庆余年的知识金手指不能变成枪。",
       lunchHint: "功能清单每天只填 2 项（用了 / 没用）。",
       evening: "口述当天那一项「哪本用了、哪本没用」。",
       weekend: "三页轻读卡 + 不超过 10 项的功能清单。不写替换大纲。",
       lunch: ["公开验货 / 延迟兑现", "压屈 / 立约", "秘境 / 换地图", "缓冲 / 卷末回收", "代价逼剧情 / 团队功能位"],
+      dont: "写替换大纲、通读三本书",
+      weekendDo: [
+        "三页轻读卡：斗罗大赛功能位、哈利波特延迟兑现、庆余年知识不能变枪",
+        "功能清单定稿，不超过 10 项",
+        "不写替换大纲，把精力留给第 6 周",
+      ],
       extra: "light",
     },
     {
       id: 6, title: "合并一卷", short: "训练本体",
+      book: "你自己的合并卷",
+      bind: "不再拆某本原作。金手指四问对着你自己的金手指。期限、账本、固定聚会必须进卷。",
+      loopOf: "不写原作闭环卡，直接写你的 6–8 个地图单元",
+      gfOf: "你自己的金手指。至少三场删掉代价会散。",
       lock: "期限 + 账本 + 固定聚会",
       morning: "默过三种功能。不要开新书。",
       lunchHint: "不写长文。只记：这个单元删掉金手指代价还在吗？",
       evening: "脑子里走 6–8 个地图单元，每天 1–2 个。",
       weekend: "一次写完，5–6 小时。卷末只兑现一个钩子，并打开下一个。",
+      dont: "开新书、用五个午休拆开写长文",
+      weekendDo: [
+        "先过金手指四问（你自己的）",
+        "一次写完 6–8 个单元（5–6 小时，不要拆成五个午休）",
+        "卷末只兑现一个钩子，并打开下一个",
+      ],
       extra: "merge",
     },
     {
       id: 7, title: "盲写", short: "对答案",
+      book: "你选的盲写段",
+      bind: "选一段你知道设定、但没写过闭环卡的：诡秘第二部开头，或斗罗大赛前。四问对着这段。禁止回想原文章节。",
+      loopOf: "本周不写闭环卡。先盲写 6 个单元，再对答案。",
+      gfOf: "这段的金手指四问。通勤只带这一页。",
       lock: "只带四问和读者契约，禁止回想原文章节",
       morning: "只带着金手指四问和「本段结束读者必须看见什么」。",
       lunchHint: "可空过，或只写一句本段读者契约。",
       evening: "同早通勤。禁止回想原文章节。",
       weekend: "先写 6 个单元，再翻原文。只记三类差距。",
+      dont: "回想原文章节、先翻 xlsx 再写",
+      weekendDo: [
+        "带着四问和读者契约，先写 6 个单元",
+        "再翻原文或 xlsx",
+        "只记三类差距：漏缓冲、代价不够狠、把信息差写成正面打架",
+      ],
       extra: "blind",
     },
     {
       id: 8, title: "自己的第一卷", short: "开写",
+      book: "你自己的第一卷",
+      bind: "四问必须能指出你自己故事里的三场，再写 6–8 个单元。不再拆别人的书。",
+      loopOf: "不写原作闭环卡",
+      gfOf: "你自己的金手指。第 4 问能指出三场才开写。",
       lock: "金手指四问能指出三场，再写 6–8 个单元",
       morning: "反复问金手指四问，直到第 4 问能指出三场。",
       lunchHint: "最多写一句读者契约或一个单元标题。",
       evening: "同早通勤。",
       weekend: "6–8 个单元大纲。3 章正文也放周末。后面的卷各留一句读者契约。",
+      dont: "21:40 以后写正文、铺三百万字地图",
+      weekendDo: [
+        "金手指四问能指出三场",
+        "6–8 个单元大纲",
+        "3 章正文也放周末",
+        "后面的卷各留一句读者契约",
+      ],
       extra: "own",
     },
   ];
@@ -1045,6 +1167,45 @@ body.player-on #main {
   };
 
   const weekOf = () => WEEKS.find((w) => w.id === Number(get("meta.currentWeek", 1))) || WEEKS[0];
+  const weekById = (id) => WEEKS.find((w) => w.id === Number(id)) || WEEKS[0];
+  const weekLabel = (w) => `第 ${w.id} 周 · ${w.book}`;
+  const todayStamp = () => {
+    const d = new Date();
+    return `${WEEKDAY_NAMES[d.getDay()]} · ${d.getMonth() + 1}月${d.getDate()}日`;
+  };
+  const lunchTopic = (w) => {
+    if (!w.lunch || !w.lunch.length) return "";
+    return w.lunch[Math.min(weekdayIndex(), w.lunch.length - 1)];
+  };
+  const dayBook = (w, dayI) => {
+    const weekend = dayI == null && (slotNow() === "weekend" || slotNow() === "night");
+    if (weekend) return w.book;
+    const i = dayI == null ? weekdayIndex() : dayI;
+    if (w.id === 5) {
+      if (i <= 1) return "斗罗大陆（大赛功能位）";
+      if (i <= 3) return "哈利波特与魔法石（课堂咒语何时兑现）";
+      return "庆余年（知识金手指不能变枪）";
+    }
+    if (w.id === 4) {
+      if (i === 3) return "凡人修仙传（逃出死地）";
+      if (i === 4) return "斗破 / 蛊真人 / 凡人（三书比代价）";
+    }
+    return w.book;
+  };
+  const hasLoop = (w) => w.extra !== "light" && w.extra !== "merge" && w.extra !== "blind" && w.extra !== "own";
+  const hasReplace = (w) => hasLoop(w);
+  const lunchWriteLine = (w) => {
+    const topic = lunchTopic(w);
+    const book = dayBook(w);
+    if (w.extra === "light") return `功能清单 2 项（对照《${book}》：${topic}）`;
+    if (w.extra === "merge") return "不写长文。只记：这个单元删掉金手指代价还在吗？";
+    if (w.extra === "blind") return "可空过，或只写一句本段读者契约";
+    if (w.extra === "own") return "最多写一句读者契约或一个单元标题";
+    if (w.id === 3 && weekdayIndex() === 2) return "金手指四问各补一句（廷根）";
+    if (w.id === 4 && weekdayIndex() === 4) return "同一句模板，斗破 / 蛊真人 / 凡人各讲一遍代价";
+    if (topic) return `写《${book}》的「${topic}」2 场：无专名动作 + 功能 + 代价`;
+    return w.lunchHint;
+  };
 
   const textarea = (path, placeholder, minH) =>
     `<textarea data-path="${path}" placeholder="${esc(placeholder || "")}" style="${minH ? `min-height:${minH}px` : ""}">${esc(get(path))}</textarea>`;
@@ -1080,10 +1241,12 @@ body.player-on #main {
       ${text(`${path}.info`, "可空")}
     </article>`;
 
-  const gfCard = (id, hint) => `
+  const gfCard = (id, hint) => {
+    const w = weekById(id);
+    return `
     <section class="card stack" id="sec-gf">
-      <h3>金手指四问</h3>
-      ${hint ? `<p class="hint">${esc(hint)}</p>` : ""}
+      <h3>金手指四问 · ${esc(w.book)}</h3>
+      <p class="hint">${esc(hint || w.gfOf)}</p>
       <div>
         <label class="field-label">一句话</label>
         ${text(`w${id}.gf.one`, "它是什么")}
@@ -1107,11 +1270,12 @@ body.player-on #main {
         ${text(`w${id}.gf.q4c`, "场 C")}
       </div>
     </section>`;
+  };
 
   const oralCard = (id, n = 12) => `
     <section class="card" id="sec-oral">
-      <h3>通勤 12 句</h3>
-      <p class="hint sage" style="margin-bottom:12px">周末录给自己听。开车时不看屏幕。专名太多就重讲。</p>
+      <h3>通勤 12 句 · ${esc(weekById(id).book)}</h3>
+      <p class="hint sage" style="margin-bottom:12px">把《${esc(weekById(id).title)}》闭环卡压成 12 句无专名口语。周末录给自己听。开车时不看屏幕。专名太多就重讲。</p>
       <div class="oral">
         ${Array.from({ length: n }, (_, i) => `
           <div class="oral-line">
@@ -1123,7 +1287,8 @@ body.player-on #main {
 
   const loopCard = (w) => `
     <section class="card stack" id="sec-loop">
-      <h3>闭环卡</h3>
+      <h3>闭环卡 · ${esc(w.book)}</h3>
+      <p class="hint">拆的是：${esc(w.loopOf)}。禁止原作人名、门派、招式。这张卡证明你读懂了，不是你自己的新故事。</p>
       <div>
         <label class="field-label">冲突引擎</label>
         ${enginePills(`w${w.id}.loop.engines`)}
@@ -1142,8 +1307,8 @@ body.player-on #main {
 
   const replaceCard = (w) => `
     <section class="card stack" id="sec-replace">
-      <h3>替换大纲</h3>
-      <p class="hint">锁死：${esc(w.lock)}。禁止原作专名。写不出代价的场删除。</p>
+      <h3>替换大纲 · 用你的故事走《${esc(w.title)}》这条链</h3>
+      <p class="hint">锁死：${esc(w.lock)}。禁止原作专名。写不出代价的场删除。这才是训练本体：闭环卡证明读懂了，替换大纲证明你能写。</p>
       <div class="grid-2">
         <div><label class="field-label">新舞台</label>${text(`w${w.id}.replace.stage`, "一句话")}</div>
         <div><label class="field-label">新金手指</label>${text(`w${w.id}.replace.gf`, "")}</div>
@@ -1178,7 +1343,7 @@ body.player-on #main {
       const items = [FUNCLIST[di * 2], FUNCLIST[di * 2 + 1]];
       return `
         <section class="card stack">
-          <h3>午休 · 功能清单每天 2 项</h3>
+          <h3>午休 · 功能清单 · 对照《${esc(dayBook(w, di))}》</h3>
           ${lunchDayTabs(5)}
           ${items.map((name, k) => {
             const idx = di * 2 + k;
@@ -1196,7 +1361,7 @@ body.player-on #main {
     if (w.extra === "merge") {
       return `
         <section class="card stack">
-          <h3>午休 · 不写长文</h3>
+          <h3>午休 · 不写长文 · 你自己的合并卷</h3>
           ${lunchDayTabs(5)}
           <article class="beat">
             <div class="beat-head"><span class="beat-num">${DAYS[di]}</span></div>
@@ -1209,7 +1374,7 @@ body.player-on #main {
     if (w.extra === "blind") {
       return `
         <section class="card stack">
-          <h3>午休 · 可空过</h3>
+          <h3>午休 · 可空过 · 盲写段读者契约</h3>
           <label class="field-label">本段读者契约</label>
           ${textarea("w7.lunch.contract", "本段结束读者必须看见什么", 72)}
         </section>`;
@@ -1217,7 +1382,7 @@ body.player-on #main {
     if (w.extra === "own") {
       return `
         <section class="card stack">
-          <h3>午休 · 最多一句</h3>
+          <h3>午休 · 最多一句 · 你自己的第一卷</h3>
           ${textarea("w8.lunch.one", "读者契约或一个单元标题", 72)}
         </section>`;
     }
@@ -1252,8 +1417,8 @@ body.player-on #main {
     }
     return `
       <section class="card stack">
-        <h3>午休三行</h3>
-        <p class="hint">${esc(w.lunchHint)}</p>
+        <h3>午休三行 · ${esc(w.title)} · ${DAYS[i]}写「${esc(title)}」</h3>
+        <p class="hint">对着《${esc(dayBook(w))}》写。${esc(w.lunchHint)} 不翻原书把表填满。</p>
         ${lunchDayTabs(w.lunch.length)}
         ${dayBody}
         <div>
@@ -1407,64 +1572,127 @@ body.player-on #main {
   };
 
   const commuteLock = (w, which) => `
-    <div class="now-banner lock">
-      <div class="kicker">${which === "morning" ? "早通勤 · 60 分钟" : "晚通勤 · 40 分钟"}</div>
-      <h2>请锁屏。只听，只说。</h2>
+    <section class="card stack">
+      <h3>${which === "morning" ? "早通勤 · 60 分钟" : "晚通勤 · 40 分钟"} · ${esc(dayBook(w))}</h3>
       <p>${esc(which === "morning" ? w.morning : w.evening)}</p>
-      <p>车里只抓四件事：谁要什么、谁挡住、付了什么代价、这一段结束读者看见了什么。</p>
-    </div>
-    <section class="card">
-      <h3>若已停车，只扫一眼锁死链</h3>
-      <p class="chain">${esc(w.lock)}</p>
+      <p class="lede">锁死链 · ${esc(w.title)}：${esc(w.lock)}</p>
     </section>
     ${oralCard(w.id, 12)}`;
+
+  const slotMeta = (slot, w) => ({
+    morning: { when: "早通勤", mode: "只听 / 只想，不写", dur: "60 分钟" },
+    lunch: { when: "午休", mode: "工作日唯一写字时段", dur: "25–40 分钟" },
+    evening: { when: "晚通勤", mode: "只说，不听新书", dur: "40 分钟" },
+    weekend: { when: "周末书桌", mode: "真正写卡", dur: w && w.id === 6 ? "5–6 小时" : "3–5 小时" },
+    work: { when: "工作时间", mode: "现在不写", dur: "" },
+    night: { when: "21:40 以后", mode: "零写作", dur: "" },
+  }[slot] || { when: slot, mode: "", dur: "" });
+
+  const todayJob = (w, slot) => {
+    if (slot === "morning") return { read: w.morning, write: "只听或默过，不写字。" };
+    if (slot === "lunch") return { read: "不翻原书、不通读 xlsx。", write: lunchWriteLine(w) };
+    if (slot === "evening") return { read: "不听新书。", write: w.evening };
+    if (slot === "weekend") return { read: hasLoop(w) ? `不读新章节。用五天午休的三行拼《${w.title}》的闭环卡。` : "不读新书。", write: w.weekend };
+    if (slot === "night") return { read: "睡。", write: "零写作。漏了就顺延一周。" };
+    const next = new Date().getHours() < 12 ? "午休 12:30 写下面这场" : "晚通勤 21:00 口述今天的场";
+    return { read: `下一场是${next}。先看清今天要干什么。`, write: lunchWriteLine(w) };
+  };
+
+  const briefingCard = (w, slot) => {
+    const job = todayJob(w, slot);
+    const meta = slotMeta(slot, w);
+    const steps = (w.weekendDo || []).map((s) => `<li>${esc(s)}</li>`).join("");
+    return `
+      <div class="now-banner">
+        <div class="kicker">${esc(todayStamp())} · ${esc(meta.when)}${meta.dur ? " · " + meta.dur : ""}</div>
+        <h2>今天对着《${esc(dayBook(w))}》</h2>
+        <p>${esc(w.bind)}</p>
+      </div>
+      <section class="card stack">
+        <h3>今天具体做什么</h3>
+        <div class="job-grid">
+          <div>
+            <label class="field-label">读 / 听</label>
+            <p>${esc(job.read)}</p>
+          </div>
+          <div>
+            <label class="field-label">写 / 说</label>
+            <p>${esc(job.write)}</p>
+          </div>
+        </div>
+        <p class="hint">不要：${esc(w.dont)}</p>
+      </section>
+      <section class="card stack">
+        <h3>这些词本周指什么</h3>
+        <dl class="glossary">
+          <dt>金手指四问</dt>
+          <dd>${esc(/[。！？]$/.test(w.gfOf) ? w.gfOf : w.gfOf + "。")}工作日每题最多补一句；周末写全。第 4 问必须能指出三场。</dd>
+          <dt>闭环卡</dt>
+          <dd>${esc(w.loopOf)}。${hasLoop(w) ? "证明你读懂了原作这一环，周末才填整张。" : "本周不填原作闭环卡。"}</dd>
+          <dt>替换大纲</dt>
+          <dd>${hasReplace(w) ? `用你自己的舞台走《${w.title}》同一条功能链。这才是训练本体，周末写。` : "本周不写替换大纲。"}</dd>
+          <dt>午休三行</dt>
+          <dd>工作日只写今天那 2 场的草稿，周末再拼进闭环卡。留空比抄原书好。</dd>
+        </dl>
+      </section>
+      <section class="card">
+        <h3>一天四段</h3>
+        <div class="day-plan">
+          ${[
+            ["morning", w.morning],
+            ["lunch", lunchWriteLine(w)],
+            ["evening", w.evening],
+            ["weekend", w.weekend],
+          ].map(([id, text]) => {
+            const m = slotMeta(id, w);
+            const on = (slot === id) || (slot === "work" && id === "lunch") || (slot === "night" && id === "weekend");
+            return `<div class="day-slot${on ? " now" : ""}">
+              <div>
+                <div class="when">${m.when}</div>
+                <div class="mode">${m.mode}</div>
+              </div>
+              <p>${esc(text)}</p>
+            </div>`;
+          }).join("")}
+        </div>
+        ${steps ? `<label class="field-label" style="margin-top:16px">周末交卷顺序</label><ol class="todo-list">${steps}</ol>` : ""}
+      </section>`;
+  };
 
   const renderToday = () => {
     const w = weekOf();
     const slot = slotNow();
     state.weekId = w.id;
-    let body = "";
+    if (slot !== "weekend" && slot !== "night") state.lunchDay = weekdayIndex();
+    let body = briefingCard(w, slot);
     if (slot === "night") {
-      body = `<div class="now-banner night">
+      body += `<div class="now-banner night">
         <div class="kicker">21:40 以后</div>
         <h2>零写作。请睡。</h2>
         <p>这个点写出来的大纲会假。漏了就顺延一周，不熬夜补。</p>
       </div>`;
     } else if (slot === "morning" || slot === "evening") {
-      body = commuteLock(w, slot);
+      body = commuteLock(w, slot) + body;
     } else if (slot === "lunch") {
-      body = `<div class="now-banner">
-        <div class="kicker">午休 · 25–40 分钟</div>
-        <h2>先吃饭，再写 2–4 场。</h2>
-        <p>${esc(w.lunchHint)}</p>
-      </div>${lunchPanel(w)}`;
+      body += lunchPanel(w);
     } else if (slot === "weekend") {
-      body = `<div class="now-banner">
-        <div class="kicker">周末书桌 · ${w.id === 6 ? "5–6 小时" : "3–5 小时"}</div>
-        <h2>W${w.id} · ${esc(w.short)}</h2>
-        <p>${esc(w.weekend)}</p>
-      </div>${weekendBody(w)}`;
-    } else {
-      const next = new Date().getHours() < 12 ? "午休 12:30" : "晚通勤 21:00";
-      body = `<div class="now-banner">
-        <div class="kicker">工作时间</div>
-        <h2>现在不写。下一场是${next}。</h2>
-        <p>W${w.id} · ${esc(w.short)}。锁死链：${esc(w.lock)}</p>
-      </div>
-      <section class="card">
-        <h3>本周早通勤</h3>
-        <p class="lede">${esc(w.morning)}</p>
-      </section>`;
+      body += weekendBody(w);
     }
-    return shell("今日", `W${w.id} · ${w.short}`, "按你的作息只显示当前该做的事。开车时段不提供填表。", body, {
-      extra: weekPicker(),
-    });
+    return shell(
+      "今日",
+      weekLabel(w),
+      hasLoop(w)
+        ? "先看本周是哪本书、今天读什么写什么。四问和闭环卡都绑在这一本上。"
+        : "先看本周练什么、今天读什么写什么。本周不填原作闭环卡。",
+      body,
+      { extra: weekPicker() },
+    );
   };
 
   const weekPicker = () => `
     <label class="field-label" style="margin:0">我正在第几周</label>
     <select id="weekPick" class="week-pick">
-      ${WEEKS.map((w) => `<option value="${w.id}" ${weekOf().id === w.id ? "selected" : ""}>W${w.id} · ${w.short}</option>`).join("")}
+      ${WEEKS.map((w) => `<option value="${w.id}" ${weekOf().id === w.id ? "selected" : ""}>第 ${w.id} 周 · ${w.title}</option>`).join("")}
     </select>`;
 
   const jumpBar = (items) => `
@@ -1477,15 +1705,15 @@ body.player-on #main {
       return jumpBar([["sec-douluo", "斗罗"], ["sec-hp", "哈利波特"], ["sec-qing", "庆余年"], ["sec-list", "功能清单"]]) + extraWeekend(w);
     }
     if (w.extra === "merge") {
-      return jumpBar([["sec-gf", "四问"], ["sec-merge", "合并卷"]]) + gfCard(6, "") + extraWeekend(w);
+      return jumpBar([["sec-gf", "四问·自己的"], ["sec-merge", "合并卷"]]) + gfCard(6, "") + extraWeekend(w);
     }
     if (w.extra === "blind") {
-      return jumpBar([["sec-gf", "四问"], ["sec-blind", "盲写"], ["sec-gap", "差距"]]) + extraWeekend(w);
+      return jumpBar([["sec-gf", "四问·盲写段"], ["sec-blind", "盲写"], ["sec-gap", "差距"]]) + extraWeekend(w);
     }
     if (w.extra === "own") {
-      return jumpBar([["sec-gf", "四问"], ["sec-own", "第一卷"], ["sec-contract", "读者契约"]]) + extraWeekend(w);
+      return jumpBar([["sec-gf", "四问·自己的"], ["sec-own", "第一卷"], ["sec-contract", "读者契约"]]) + extraWeekend(w);
     }
-    return jumpBar([["sec-gf", "四问"], ["sec-loop", "闭环卡"], ["sec-replace", "替换大纲"], ["sec-oral", "12 句"]])
+    return jumpBar([["sec-gf", "四问·" + w.title], ["sec-loop", "闭环卡·" + w.title], ["sec-replace", "替换大纲"], ["sec-oral", "12 句"]])
       + gfCard(w.id, w.gfHint) + loopCard(w) + replaceCard(w) + extraWeekend(w) + oralCard(w.id);
   };
 
@@ -1504,13 +1732,14 @@ body.player-on #main {
     else if (slot === "lunch") body += lunchPanel(w);
     else body += weekendBody(w);
     return shell(
-      `W${w.id}`,
-      w.short,
-      w.lock,
+      weekLabel(w),
+      w.title,
+      w.bind,
       `<p class="lede" style="margin-bottom:18px">${esc(w.weekend)}</p>
        <div class="week-meta">
+         <span class="chip">${esc(w.book)}</span>
          <span class="chip">${esc(w.short)}</span>
-         ${w.id !== 5 ? '<span class="chip">周末交替换大纲</span>' : '<span class="chip">本周不写替换大纲</span>'}
+         ${hasReplace(w) ? '<span class="chip">周末交替换大纲</span>' : '<span class="chip">本周不写替换大纲</span>'}
        </div>
        ${body}`,
     );
@@ -2078,7 +2307,7 @@ body.player-on #main {
       <div class="nav-label">Sessions</div>
       ${WEEKS.map((w) => `
         <button class="nav-item ${state.page === "week" && state.weekId === w.id ? "active" : ""}" data-go="week" data-week="${w.id}">
-          <span class="idx">${w.id}</span>${w.short}
+          <span class="idx">${w.id}</span>${w.title}
           <span class="dot ${weekProgress(w.id) ? "on" : ""}"></span>
         </button>`).join("")}
       <div class="nav-label">Desk</div>
