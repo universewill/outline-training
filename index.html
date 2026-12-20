@@ -8,9 +8,9 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="大纲训练" />
+  <meta name="apple-mobile-web-app-title" content="StoryBrain" />
   <meta name="format-detection" content="telephone=no" />
-  <title>大纲训练</title>
+  <title>StoryBrain</title>
   <script>
     try {
       var _s = JSON.parse(localStorage.getItem("outline-training-v1") || "{}");
@@ -714,6 +714,115 @@ textarea:focus, input[type="text"]:focus, select:focus {
   textarea { min-height: 96px; }
 }
 
+.track-list { display: grid; gap: 18px; }
+.track-group h4 {
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.album-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.album-head h4 { margin: 0; }
+.album-head .btn { padding: 6px 10px; min-height: 0; font-size: 12px; }
+.track {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 6px;
+  color: var(--ink);
+}
+.track small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.track.on {
+  border-color: var(--ink);
+  background: var(--paper-2);
+}
+#playerDock {
+  display: none;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 35;
+  background: var(--nav);
+  color: var(--nav-text);
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  grid-template-columns: 1fr auto;
+  gap: 8px 16px;
+  align-items: center;
+  box-shadow: 0 -8px 24px rgba(0,0,0,0.18);
+}
+#playerDock.on { display: grid; }
+.dock-now { min-width: 0; }
+.dock-now strong {
+  display: block;
+  color: var(--nav-title);
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dock-now span {
+  display: block;
+  color: var(--nav-muted);
+  font-size: 12px;
+}
+.dock-controls {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.dock-controls button {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--nav-on);
+  color: var(--nav-title);
+  font-size: 18px;
+}
+.dock-controls .dock-play {
+  width: 46px;
+  background: var(--nav-title);
+  color: var(--nav);
+  font-size: 14px;
+}
+.dock-rates {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 6px;
+}
+.dock-rate {
+  border: 1px solid var(--nav-line);
+  background: transparent;
+  color: var(--nav-muted);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+.dock-rate.on {
+  color: var(--nav-title);
+  border-color: var(--nav-title);
+}
+body.player-on #main {
+  padding-bottom: calc(120px + env(safe-area-inset-bottom));
+}
+
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
@@ -723,7 +832,7 @@ textarea:focus, input[type="text"]:focus, select:focus {
 <body>
   <div id="app">
     <main class="js-fallback">
-      <h1>大纲训练</h1>
+      <h1>StoryBrain</h1>
       <p>当前窗口不能运行脚本，所以是空的。微信预览和「文件」点开都会这样，不是文件坏了。</p>
       <p>请回到电脑，用 Chrome 或 Safari 打开练习台。手机要用，得通过网址打开，本地文件在 iPhone 上跑不起来。</p>
     </main>
@@ -731,6 +840,8 @@ textarea:focus, input[type="text"]:focus, select:focus {
   <script>
 (() => {
   const KEY = "outline-training-v1";
+  const APP = "StoryBrain";
+  const APP_TAG = "session notes";
   const FUNCS = ["压屈", "立约", "发育", "验货", "反转", "换图", "回收", "缓冲"];
   const ENGINES = ["脸面", "财宝", "地盘", "情爱", "理想", "真相"];
   const FUNCLIST = [
@@ -876,6 +987,7 @@ textarea:focus, input[type="text"]:focus, select:focus {
   let store = {};
   try { store = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; }
   catch { store = {}; }
+  if (store && Object.keys(store).length) state.savedAt = Date.now();
 
   const get = (path, fallback = "") => {
     const v = path.split(".").reduce((o, k) => (o == null ? o : o[k]), store);
@@ -892,11 +1004,20 @@ textarea:focus, input[type="text"]:focus, select:focus {
     o[keys[keys.length - 1]] = value;
     localStorage.setItem(KEY, JSON.stringify(store));
     state.savedAt = Date.now();
-    const el = document.querySelector(".save-ind");
-    if (el) {
-      el.textContent = "已保存";
-      el.classList.add("ok");
-    }
+    paintSave();
+  };
+  const saveLabel = () => {
+    if (!state.savedAt) return "打字即存";
+    const d = new Date(state.savedAt);
+    const hh = String(d.getHours()).padStart(2, "0");
+    const mm = String(d.getMinutes()).padStart(2, "0");
+    return `已存 ${hh}:${mm}`;
+  };
+  const paintSave = () => {
+    document.querySelectorAll(".save-ind").forEach((el) => {
+      el.textContent = saveLabel();
+      el.classList.toggle("ok", Boolean(state.savedAt));
+    });
   };
   const filled = (path) => String(get(path, "")).trim().length > 0;
   const weekProgress = (id) => {
@@ -1320,7 +1441,7 @@ textarea:focus, input[type="text"]:focus, select:focus {
     } else if (slot === "weekend") {
       body = `<div class="now-banner">
         <div class="kicker">周末书桌 · ${w.id === 6 ? "5–6 小时" : "3–5 小时"}</div>
-        <h2>${esc(w.title)}</h2>
+        <h2>W${w.id} · ${esc(w.short)}</h2>
         <p>${esc(w.weekend)}</p>
       </div>${weekendBody(w)}`;
     } else {
@@ -1328,14 +1449,14 @@ textarea:focus, input[type="text"]:focus, select:focus {
       body = `<div class="now-banner">
         <div class="kicker">工作时间</div>
         <h2>现在不写。下一场是${next}。</h2>
-        <p>第 ${w.id} 周 · ${esc(w.title)}。锁死链：${esc(w.lock)}</p>
+        <p>W${w.id} · ${esc(w.short)}。锁死链：${esc(w.lock)}</p>
       </div>
       <section class="card">
         <h3>本周早通勤</h3>
         <p class="lede">${esc(w.morning)}</p>
       </section>`;
     }
-    return shell("今日", `第 ${w.id} 周 · ${w.title}`, "按你的作息只显示当前该做的事。开车时段不提供填表。", body, {
+    return shell("今日", `W${w.id} · ${w.short}`, "按你的作息只显示当前该做的事。开车时段不提供填表。", body, {
       extra: weekPicker(),
     });
   };
@@ -1343,7 +1464,7 @@ textarea:focus, input[type="text"]:focus, select:focus {
   const weekPicker = () => `
     <label class="field-label" style="margin:0">我正在第几周</label>
     <select id="weekPick" class="week-pick">
-      ${WEEKS.map((w) => `<option value="${w.id}" ${weekOf().id === w.id ? "selected" : ""}>第 ${w.id} 周 · ${w.title}</option>`).join("")}
+      ${WEEKS.map((w) => `<option value="${w.id}" ${weekOf().id === w.id ? "selected" : ""}>W${w.id} · ${w.short}</option>`).join("")}
     </select>`;
 
   const jumpBar = (items) => `
@@ -1383,8 +1504,8 @@ textarea:focus, input[type="text"]:focus, select:focus {
     else if (slot === "lunch") body += lunchPanel(w);
     else body += weekendBody(w);
     return shell(
-      `第 ${w.id} 周`,
-      w.title,
+      `W${w.id}`,
+      w.short,
       w.lock,
       `<p class="lede" style="margin-bottom:18px">${esc(w.weekend)}</p>
        <div class="week-meta">
@@ -1551,9 +1672,9 @@ textarea:focus, input[type="text"]:focus, select:focus {
       <p>能看、能填、自动保存在这台手机的浏览器里。电脑和手机是两份进度，周末用「复制进度」对一下。</p>
       <p class="lede">① 用 <strong>Safari</strong>（iPhone）或 Chrome（安卓）打开页面。不要用微信、钉钉里的内置浏览器——那里经常存不住、也加不了主屏幕。</p>
       <p class="lede">② 分享 → <strong>添加到主屏幕</strong>。以后午休点那个图标就能填，不必翻文件夹。</p>
-      <p class="lede">③ 午休打开「今日」，只显示今天该写的 2–4 场。打字会立刻保存，不必找保存按钮。</p>
+      <p class="lede">③ 午休打开「今日」，只显示今天该写的 2–4 场。打字会立刻保存到这台手机，没有保存按钮，也不要关微信里打开。</p>
       <p class="lede">④ 周末打开电脑上的同一页，到「规则」把手机复制的进度贴进去；或反过来，把电脑进度贴到手机。</p>
-      <p class="lede">没有网址时：把 <code>大纲训练.html</code> 这一个文件发到手机（隔空投送 / 文件传输助手转 Safari），用 Safari 打开后再加到主屏幕。三个散文件在 iPhone「文件」里常常丢样式，不要拆开传。</p>
+      <p class="lede">没有网址时：把 <code>StoryBrain.html</code> 这一个文件发到手机（隔空投送 / 文件传输助手转 Safari），用 Safari 打开后再加到主屏幕。三个散文件在 iPhone「文件」里常常丢样式，不要拆开传。</p>
       <div class="actions">
         <button class="btn" data-go="demo">看示范卡长什么样</button>
         <button class="btn primary" data-go="today">回到今日</button>
@@ -1589,7 +1710,7 @@ textarea:focus, input[type="text"]:focus, select:focus {
     </section>
     <section class="card stack">
       <h3>数据（手机 ↔ 电脑）</h3>
-      <p class="lede">填写自动保存在<strong>当前这台设备</strong>的浏览器里。手机午休写的内容，电脑周末看不见，除非复制过来。</p>
+      <p class="lede">填写自动保存在<strong>当前这台设备</strong>的浏览器里，没有保存按钮。手机午休写的内容，电脑周末看不见，除非复制过来。</p>
       <div class="actions">
         <button class="btn primary" id="copyBtn">复制进度</button>
         <button class="btn" id="shareBtn">发给另一台设备</button>
@@ -1605,24 +1726,362 @@ textarea:focus, input[type="text"]:focus, select:focus {
     </section>`,
   );
 
+  const RATES = [0.8, 1, 1.25, 1.5, 2];
+  const player = {
+    queue: [],
+    index: 0,
+    rate: Number(get("meta.rate", 1)) || 1,
+    mode: "idle",
+    paused: true,
+  };
+
+  const openDb = () => new Promise((resolve, reject) => {
+    const req = indexedDB.open("storybrain-audio-v1", 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains("albums")) db.createObjectStore("albums", { keyPath: "id" });
+      if (!db.objectStoreNames.contains("files")) db.createObjectStore("files", { keyPath: "id" });
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+  const idbAll = (store) => openDb().then((db) => new Promise((resolve, reject) => {
+    const tx = db.transaction(store, "readonly");
+    const req = tx.objectStore(store).getAll();
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = () => reject(req.error);
+  }));
+  const idbPut = (store, value) => openDb().then((db) => new Promise((resolve, reject) => {
+    const tx = db.transaction(store, "readwrite");
+    tx.objectStore(store).put(value);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  }));
+  const idbDel = (store, id) => openDb().then((db) => new Promise((resolve, reject) => {
+    const tx = db.transaction(store, "readwrite");
+    tx.objectStore(store).delete(id);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  }));
+
+  const scriptTracks = () => {
+    const items = [];
+    WEEKS.forEach((w) => {
+      items.push({
+        id: `lock-${w.id}`,
+        group: `W${w.id} · ${w.short}`,
+        title: "锁死链",
+        kind: "tts",
+        text: w.lock,
+      });
+      const lines = [];
+      for (let i = 0; i < 12; i++) {
+        const t = String(get(`w${w.id}.oral.${i}`, "")).trim();
+        if (t) {
+          lines.push({
+            id: `oral-${w.id}-${i}`,
+            group: `W${w.id} · ${w.short}`,
+            title: `${String(i + 1).padStart(2, "0")}`,
+            kind: "tts",
+            text: t,
+          });
+        }
+      }
+      if (lines.length) items.push(...lines);
+    });
+    return items;
+  };
+
+  const fileAudio = () => {
+    let el = document.getElementById("fileAudio");
+    if (!el) {
+      el = document.createElement("audio");
+      el.id = "fileAudio";
+      el.preload = "metadata";
+      document.body.appendChild(el);
+      el.addEventListener("ended", () => skipTrack(1));
+      el.addEventListener("play", () => { player.paused = false; paintDock(); });
+      el.addEventListener("pause", () => { player.paused = true; paintDock(); });
+    }
+    return el;
+  };
+
+  const ensureDock = () => {
+    if (document.getElementById("playerDock")) return;
+    const dock = document.createElement("div");
+    dock.id = "playerDock";
+    dock.innerHTML = `
+      <div class="dock-now">
+        <strong id="dockTitle">未在播放</strong>
+        <span id="dockSub"></span>
+      </div>
+      <div class="dock-controls">
+        <button type="button" data-player="prev" aria-label="上一首">‹</button>
+        <button type="button" class="dock-play" data-player="toggle" aria-label="播放">▶</button>
+        <button type="button" data-player="next" aria-label="下一首">›</button>
+      </div>
+      <div class="dock-rates" id="dockRates"></div>`;
+    document.body.appendChild(dock);
+    fileAudio();
+  };
+
+  const currentTrack = () => player.queue[player.index] || null;
+
+  const paintDock = () => {
+    ensureDock();
+    const dock = document.getElementById("playerDock");
+    const t = currentTrack();
+    const on = Boolean(t);
+    dock.classList.toggle("on", on);
+    document.body.classList.toggle("player-on", on);
+    document.getElementById("dockTitle").textContent = t ? t.title : "未在播放";
+    document.getElementById("dockSub").textContent = t ? (t.group || "") : "";
+    const play = dock.querySelector("[data-player=toggle]");
+    play.textContent = player.paused ? "▶" : "❚❚";
+    document.getElementById("dockRates").innerHTML = RATES.map((r) =>
+      `<button type="button" class="dock-rate${player.rate === r ? " on" : ""}" data-rate="${r}">${r}×</button>`
+    ).join("");
+    document.querySelectorAll("[data-play-script], [data-play-file]").forEach((el) => {
+      const id = el.dataset.playScript || el.dataset.playFile;
+      el.classList.toggle("on", Boolean(t && t.id === id));
+    });
+  };
+
+  const stopTts = () => {
+    try { speechSynthesis.cancel(); } catch {}
+  };
+
+  const speakTrack = (track) => {
+    stopTts();
+    const u = new SpeechSynthesisUtterance(track.text);
+    u.lang = "zh-CN";
+    u.rate = player.rate;
+    u.onend = () => {
+      if (player.mode === "tts" && !player.paused) skipTrack(1);
+    };
+    const pick = () => {
+      const voices = speechSynthesis.getVoices();
+      const zh = voices.find((v) => /zh|chinese/i.test(v.lang));
+      if (zh) u.voice = zh;
+      speechSynthesis.speak(u);
+    };
+    if (speechSynthesis.getVoices().length) pick();
+    else speechSynthesis.addEventListener("voiceschanged", pick, { once: true });
+  };
+
+  const playIndex = async (i) => {
+    if (!player.queue.length) return;
+    player.index = (i + player.queue.length) % player.queue.length;
+    const track = currentTrack();
+    player.paused = false;
+    player.mode = track.kind;
+    paintDock();
+    if (track.kind === "tts") {
+      fileAudio().pause();
+      speakTrack(track);
+      return;
+    }
+    stopTts();
+    const files = await idbAll("files");
+    const rec = files.find((f) => f.id === track.fileId);
+    if (!rec) return;
+    const audio = fileAudio();
+    if (audio.src && audio.src.startsWith("blob:")) URL.revokeObjectURL(audio.src);
+    audio.src = URL.createObjectURL(rec.blob);
+    audio.onloadedmetadata = () => { audio.playbackRate = player.rate; };
+    try {
+      await audio.play();
+      audio.playbackRate = player.rate;
+    } catch {}
+  };
+
+  const togglePlay = () => {
+    const track = currentTrack();
+    if (!track) return;
+    if (player.paused) {
+      if (track.kind === "tts") {
+        player.paused = false;
+        if (speechSynthesis.paused) speechSynthesis.resume();
+        else speakTrack(track);
+        paintDock();
+      } else {
+        fileAudio().play();
+      }
+    } else if (track.kind === "tts") {
+      player.paused = true;
+      speechSynthesis.pause();
+      paintDock();
+    } else {
+      fileAudio().pause();
+    }
+  };
+
+  const skipTrack = (dir) => {
+    if (!player.queue.length) return;
+    playIndex(player.index + dir);
+  };
+
+  const setRate = (rate) => {
+    player.rate = rate;
+    setVal("meta.rate", rate);
+    const audio = document.getElementById("fileAudio");
+    if (audio) audio.playbackRate = rate;
+    if (player.mode === "tts" && !player.paused && currentTrack()) speakTrack(currentTrack());
+    paintDock();
+  };
+
+  const startQueue = (queue, id) => {
+    player.queue = queue;
+    const i = Math.max(0, queue.findIndex((t) => t.id === id));
+    playIndex(i);
+  };
+
+  const renderListen = () => {
+    const scripts = scriptTracks();
+    const groups = [];
+    scripts.forEach((t) => {
+      const last = groups[groups.length - 1];
+      if (!last || last.name !== t.group) groups.push({ name: t.group, tracks: [t] });
+      else last.tracks.push(t);
+    });
+    const scriptList = groups.length
+      ? groups.map((g) => `
+          <div class="track-group">
+            <h4>${esc(g.name)}</h4>
+            ${g.tracks.map((t) => `
+              <button type="button" class="track${currentTrack() && currentTrack().id === t.id ? " on" : ""}" data-play-script="${esc(t.id)}">
+                <span>${esc(t.title)}</span>
+                <small>${esc(t.text.slice(0, 36))}${t.text.length > 36 ? "…" : ""}</small>
+              </button>`).join("")}
+          </div>`).join("")
+      : `<p class="lede">还没有可听的 12 句。周末先写通勤 12 句，再来这里听。</p>`;
+
+    return shell(
+      "Listen",
+      "开车听稿",
+      "只听你自己写的 12 句，或你导入的音频。这里不存放任何小说原文。",
+      `
+      <section class="card stack">
+        <h3>怎么听</h3>
+        <p>系统朗读适合停车扫稿。iPhone 锁屏后，系统朗读通常会停。</p>
+        <p class="lede">开车请导入你<strong>已经买过或自己录的</strong>音频（mp3 / m4a）。本页不提供任何小说章节。</p>
+        <p class="lede">倍速、上一首、下一首在底部播放条。锁屏后，导入的音频一般还能继续。</p>
+      </section>
+      <section class="card stack">
+        <h3>我的 12 句</h3>
+        <p class="lede">来自你在各周写下的通勤 12 句和锁死链。</p>
+        <div class="track-list" id="scriptTracks">${scriptList}</div>
+      </section>
+      <section class="card stack">
+        <h3>我的音频</h3>
+        <p class="lede">一次可选多集。文件只存在这台手机，不会上传。</p>
+        <label class="field-label">这批音频的名称</label>
+        ${text("meta.albumName", "例如 Desk 01")}
+        <div class="actions">
+          <button class="btn primary" id="addAudioBtn">导入音频</button>
+          <input type="file" id="audioFiles" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg" multiple class="hidden" />
+        </div>
+        <div id="albumList"><p class="lede">正在读取…</p></div>
+      </section>`,
+    );
+  };
+
+  const paintAlbums = async () => {
+    const box = document.getElementById("albumList");
+    if (!box) return;
+    let albums;
+    let files;
+    try {
+      [albums, files] = await Promise.all([idbAll("albums"), idbAll("files")]);
+    } catch {
+      box.innerHTML = `<p class="lede">这台浏览器不能把音频存下来。系统朗读仍可用。</p>`;
+      return;
+    }
+    if (!albums.length) {
+      box.innerHTML = `<p class="lede">还没有导入的音频。</p>`;
+      return;
+    }
+    box.innerHTML = albums.map((a) => {
+      const ch = files.filter((f) => f.albumId === a.id).sort((x, y) => x.order - y.order);
+      return `<div class="track-group">
+        <div class="album-head">
+          <h4>${esc(a.name)}</h4>
+          <button type="button" class="btn" data-del-album="${esc(a.id)}">删除</button>
+        </div>
+        ${ch.map((f) => `
+          <button type="button" class="track${currentTrack() && currentTrack().id === f.id ? " on" : ""}" data-play-file="${esc(f.id)}" data-album="${esc(a.id)}">
+            <span>${esc(f.name)}</span>
+          </button>`).join("")}
+      </div>`;
+    }).join("");
+  };
+
+  const importAudioFiles = async (fileList) => {
+    const files = [...fileList];
+    if (!files.length) return;
+    const albumId = "a" + Date.now();
+    const name = String(get("meta.albumName", "")).trim() || files[0].name.replace(/\.[^.]+$/, "");
+    await idbPut("albums", { id: albumId, name, created: Date.now() });
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i];
+      await idbPut("files", {
+        id: albumId + "-" + i + "-" + f.name,
+        albumId,
+        name: f.name.replace(/\.[^.]+$/, ""),
+        type: f.type || "audio/mpeg",
+        order: i,
+        blob: f,
+      });
+    }
+    await paintAlbums();
+  };
+
+  const fileQueueFor = async (albumId) => {
+    const files = (await idbAll("files")).filter((f) => f.albumId === albumId).sort((a, b) => a.order - b.order);
+    const albums = await idbAll("albums");
+    const album = albums.find((a) => a.id === albumId);
+    return files.map((f) => ({
+      id: f.id,
+      group: album ? album.name : "音频",
+      title: f.name,
+      kind: "file",
+      fileId: f.id,
+    }));
+  };
+
+  const deleteAlbum = async (id) => {
+    const files = (await idbAll("files")).filter((f) => f.albumId === id);
+    for (const f of files) await idbDel("files", f.id);
+    await idbDel("albums", id);
+    if (currentTrack() && currentTrack().kind === "file") {
+      player.queue = [];
+      player.paused = true;
+      stopTts();
+      fileAudio().pause();
+      paintDock();
+    }
+    await paintAlbums();
+  };
+
   const shell = (kicker, title, lede, body, opts = {}) => `
     <header class="mbar">
       <button type="button" class="mbar-btn" data-nav="open" aria-label="打开菜单">☰</button>
-      <div class="mbar-title">大纲训练</div>
-      <div class="save-ind${state.savedAt ? " ok" : ""}">${state.savedAt ? "已保存" : "自动保存"}</div>
+      <div class="mbar-title">${APP}</div>
+      <div class="save-ind${state.savedAt ? " ok" : ""}">${saveLabel()}</div>
     </header>
     <div class="scrim" data-nav="close"></div>
     <aside id="nav">
       <button type="button" class="nav-close" data-nav="close">关闭</button>
-      <div class="brand"><em>大纲训练</em><small>八周 · 脱稿讲功能链</small></div>
+      <div class="brand"><em>${APP}</em><small>${APP_TAG}</small></div>
       <button class="nav-item ${state.page === "today" ? "active" : ""}" data-go="today">今日</button>
-      <div class="nav-label">课程</div>
+      <button class="nav-item ${state.page === "listen" ? "active" : ""}" data-go="listen">听稿</button>
+      <div class="nav-label">Sessions</div>
       ${WEEKS.map((w) => `
         <button class="nav-item ${state.page === "week" && state.weekId === w.id ? "active" : ""}" data-go="week" data-week="${w.id}">
-          <span class="idx">${w.id}</span>${w.title}
+          <span class="idx">${w.id}</span>${w.short}
           <span class="dot ${weekProgress(w.id) ? "on" : ""}"></span>
         </button>`).join("")}
-      <div class="nav-label">参考</div>
+      <div class="nav-label">Desk</div>
       <button class="nav-item ${state.page === "guide" ? "active" : ""}" data-go="guide">用法说明</button>
       <button class="nav-item ${state.page === "demo" ? "active" : ""}" data-go="demo">示范卡</button>
       <button class="nav-item ${state.page === "rules" ? "active" : ""}" data-go="rules">规则</button>
@@ -1638,7 +2097,7 @@ textarea:focus, input[type="text"]:focus, select:focus {
         </div>
         <div>
           ${opts.extra || ""}
-          <div class="save-ind${state.savedAt ? " ok" : ""}">${state.savedAt ? "已保存" : "自动保存"}</div>
+          <div class="save-ind${state.savedAt ? " ok" : ""}">${saveLabel()}</div>
         </div>
       </div>
       ${body}
@@ -1655,7 +2114,7 @@ textarea:focus, input[type="text"]:focus, select:focus {
   const applyHash = () => {
     const h = decodeURIComponent((location.hash || "").replace(/^#/, ""));
     if (!h || h === "today") { state.page = "today"; return; }
-    if (h === "guide" || h === "demo" || h === "rules") { state.page = h; return; }
+    if (h === "guide" || h === "demo" || h === "rules" || h === "listen") { state.page = h; return; }
     const m = h.match(/^w(\d+)(?:-(lunch|morning|evening|weekend))?$/);
     if (m) {
       state.page = "week";
@@ -1676,12 +2135,16 @@ textarea:focus, input[type="text"]:focus, select:focus {
     applyTheme(currentTheme().id, false);
     setNavOpen(false);
     const root = document.getElementById("app");
+    document.title = APP;
     if (state.page === "today") root.innerHTML = renderToday();
     else if (state.page === "week") root.innerHTML = renderWeek();
     else if (state.page === "demo") root.innerHTML = renderDemo();
     else if (state.page === "guide") root.innerHTML = renderGuide();
+    else if (state.page === "listen") root.innerHTML = renderListen();
     else root.innerHTML = renderRules();
     writeHash();
+    paintDock();
+    if (state.page === "listen") paintAlbums();
   };
 
   const dumpStore = () => JSON.stringify(store, null, 2);
@@ -1772,6 +2235,38 @@ textarea:focus, input[type="text"]:focus, select:focus {
       tog.classList.toggle("on");
       return;
     }
+    const pbtn = e.target.closest("[data-player]");
+    if (pbtn) {
+      const act = pbtn.dataset.player;
+      if (act === "toggle") togglePlay();
+      else if (act === "prev") skipTrack(-1);
+      else if (act === "next") skipTrack(1);
+      return;
+    }
+    const rateBtn = e.target.closest("[data-rate]");
+    if (rateBtn) {
+      setRate(Number(rateBtn.dataset.rate));
+      return;
+    }
+    const scriptBtn = e.target.closest("[data-play-script]");
+    if (scriptBtn) {
+      startQueue(scriptTracks(), scriptBtn.dataset.playScript);
+      return;
+    }
+    const fileBtn = e.target.closest("[data-play-file]");
+    if (fileBtn) {
+      fileQueueFor(fileBtn.dataset.album).then((q) => startQueue(q, fileBtn.dataset.playFile));
+      return;
+    }
+    const delAlbum = e.target.closest("[data-del-album]");
+    if (delAlbum) {
+      if (confirm("删除这批音频？只从本机删掉。")) deleteAlbum(delAlbum.dataset.delAlbum);
+      return;
+    }
+    if (e.target.id === "addAudioBtn") {
+      document.getElementById("audioFiles").click();
+      return;
+    }
     if (e.target.id === "copyBtn") {
       copyStore();
       return;
@@ -1779,7 +2274,7 @@ textarea:focus, input[type="text"]:focus, select:focus {
     if (e.target.id === "shareBtn") {
       const text = dumpStore();
       if (navigator.share) {
-        navigator.share({ title: "大纲训练备份", text }).catch(() => copyStore());
+        navigator.share({ title: APP + " backup", text }).catch(() => copyStore());
       } else {
         copyStore();
       }
@@ -1789,7 +2284,7 @@ textarea:focus, input[type="text"]:focus, select:focus {
       const blob = new Blob([dumpStore()], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "大纲训练备份.json";
+      a.download = "storybrain-backup.json";
       a.click();
       return;
     }
@@ -1820,6 +2315,10 @@ textarea:focus, input[type="text"]:focus, select:focus {
         catch { alert("备份文件无法读取"); }
       };
       reader.readAsText(e.target.files[0]);
+      return;
+    }
+    if (e.target.id === "audioFiles" && e.target.files && e.target.files.length) {
+      importAudioFiles(e.target.files).then(() => { e.target.value = ""; });
     }
   });
 
@@ -1830,7 +2329,12 @@ textarea:focus, input[type="text"]:focus, select:focus {
   });
 
   applyHash();
+  ensureDock();
   render();
+  window.addEventListener("hashchange", () => {
+    applyHash();
+    render();
+  });
 })();
 
   </script>
